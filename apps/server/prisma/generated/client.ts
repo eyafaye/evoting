@@ -62,9 +62,25 @@ export type Account = Prisma.AccountModel
  */
 export type Verification = Prisma.VerificationModel
 /**
+ * Model Election
+ * 
+ */
+export type Election = Prisma.ElectionModel
+/**
+ * Model Position
+ * 
+ */
+export type Position = Prisma.PositionModel
+/**
+ * Model Candidate
+ * 
+ */
+export type Candidate = Prisma.CandidateModel
+/**
  * Model Todo
  * 
  */
 export type Todo = Prisma.TodoModel
 
-
+export type ElectionStatus = $Enums.ElectionStatus
+export const ElectionStatus = $Enums.ElectionStatus

@@ -8,7 +8,10 @@
 * 🟢 You can import this file directly.
 */
 
+export const ElectionStatus = {
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  UPCOMING: 'UPCOMING'
+} as const
 
-
-// This file is empty because there are no enums in the schema.
-export {}
+export type ElectionStatus = (typeof ElectionStatus)[keyof typeof ElectionStatus]

@@ -1,5 +1,9 @@
 "use client";
 
+import type { Route } from "next";
+import Link, { type LinkProps } from "next/link";
+import { usePathname } from "next/navigation";
+
 import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
@@ -18,14 +22,15 @@ import Logo from "./logo";
 import NotificationMenu from "./notification-menu";
 import UserMenu from "./user-menu";
 
-const navigationLinks = [
-  { href: "#", label: "Vote" },
+const navigationLinks: { href: Route; label: string }[] = [
+  { href: "/dashboard/vote", label: "Vote" },
   { href: "#", label: "Results" },
 ];
 
 export default function Header() {
+  const pathname = usePathname();
   return (
-    <header className="border-b px-4 md:px-6">
+    <header className="bg-background text-foreground sticky top-0 border-b px-4 md:px-6">
       <div className="flex h-16 items-center justify-between gap-4">
         {/* Left side */}
         <div className="flex items-center gap-2">
@@ -69,8 +74,12 @@ export default function Header() {
                 <NavigationMenuList className="flex-col items-start gap-0 md:gap-2">
                   {navigationLinks.map((link, index) => (
                     <NavigationMenuItem key={index} className="w-full">
-                      <NavigationMenuLink href={link.href} className="py-1.5">
-                        {link.label}
+                      <NavigationMenuLink
+                        asChild
+                        className="py-1.5"
+                        active={link.href === pathname}
+                      >
+                        <Link href={link.href}>{link.label}</Link>
                       </NavigationMenuLink>
                     </NavigationMenuItem>
                   ))}
@@ -80,19 +89,23 @@ export default function Header() {
           </Popover>
           {/* Main nav */}
           <div className="flex items-center gap-6">
-            <a href="#" className="text-primary hover:text-primary/90">
+            <Link
+              href="/dashboard"
+              className="text-primary hover:text-primary/90"
+            >
               <Logo />
-            </a>
+            </Link>
             {/* Navigation menu */}
             <NavigationMenu className="max-md:hidden">
               <NavigationMenuList className="gap-2">
                 {navigationLinks.map((link, index) => (
                   <NavigationMenuItem key={index}>
                     <NavigationMenuLink
-                      href={link.href}
+                      asChild
                       className="text-muted-foreground hover:text-primary py-1.5 font-medium"
+                      active={link.href === pathname}
                     >
-                      {link.label}
+                      <Link href={link.href}>{link.label}</Link>
                     </NavigationMenuLink>
                   </NavigationMenuItem>
                 ))}

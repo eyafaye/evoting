@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { BarChart3, Vote } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
@@ -13,6 +14,7 @@ import {
 import Loader from "@/components/loader";
 
 export default function Home() {
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) {
@@ -20,7 +22,7 @@ export default function Home() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="w-full space-y-8">
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-yellow-400 via-blue-700 to-indigo-800 p-8">
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="relative z-10">
@@ -79,7 +81,7 @@ export default function Home() {
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center space-x-3">
               <div className="bg-card-foreground/10 rounded-lg p-2">
-                <BarChart3 className="h-5 w-5 text-muted-foreground" />
+                <BarChart3 className="text-muted-foreground h-5 w-5" />
               </div>
               <span className="text-xl font-semibold">Election Results</span>
             </CardTitle>

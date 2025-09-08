@@ -1,0 +1,42 @@
+model Election {
+  id          String         @id @default(cuid()) @map("_id")
+  title       String
+  description String
+  startDate   DateTime
+  endDate     DateTime
+  status      ElectionStatus
+  totalVotes  Int            @default(0)
+  positions   Position[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Position {
+  id         String   @id @default(cuid()) @map("_id")
+  name       String
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  electionId String
+
+  candidates Candidate[]
+}
+
+model Candidate {
+  id        String @id @default(cuid()) @map("_id")
+  voteCount Int    @default(0)
+
+  position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  positionId String
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ElectionStatus {
+  ACTIVE
+  COMPLETED
+  UPCOMING
+}
