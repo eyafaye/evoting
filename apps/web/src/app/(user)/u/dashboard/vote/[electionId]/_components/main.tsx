@@ -75,11 +75,11 @@ export default function Main({ id }: MainProps) {
                   <CandidateCard
                     key={candidate.id}
                     candidate={candidate}
-                    isSelected={selectedCandidates[position] === candidate.id}
-                    onSelect={() =>
-                      handleCandidateSelect(candidate.id, position)
-                    }
-                    disabled={isSubmitting}
+                    // isSelected={selectedCandidates[position] === candidate.id}
+                    // onSelect={() =>
+                    //   handleCandidateSelect(candidate.id, position)
+                    // }
+                    // disabled={isSubmitting}
                   />
                 ))}
               </div>
@@ -93,7 +93,7 @@ export default function Main({ id }: MainProps) {
               Review Your Selections
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          {/* <CardContent className="space-y-3">
             {selectedElection.positions.map((position) => (
               <div key={position} className="flex items-center justify-between">
                 <span className="font-medium">{position}:</span>
@@ -116,7 +116,7 @@ export default function Main({ id }: MainProps) {
                 {isSubmitting ? "Submitting Vote..." : "Submit Vote"}
               </Button>
             </div>
-          </CardContent>
+          </CardContent> */}
         </Card>
       </div>
     </main>

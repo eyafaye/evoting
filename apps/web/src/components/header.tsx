@@ -23,11 +23,20 @@ import NotificationMenu from "./notification-menu";
 import UserMenu from "./user-menu";
 
 const navigationLinks: { href: Route; label: string }[] = [
-  { href: "/dashboard/vote", label: "Vote" },
+  { href: "/u/dashboard/vote", label: "Vote" },
   { href: "#", label: "Results" },
 ];
 
-export default function Header() {
+export type Links = {
+  href: Route;
+  label: string;
+}[];
+
+interface HeaderProps {
+  links: Links;
+}
+
+export default function Header({ links }: HeaderProps) {
   const pathname = usePathname();
   return (
     <header className="bg-background text-foreground sticky top-0 border-b px-4 md:px-6">
@@ -72,7 +81,7 @@ export default function Header() {
             <PopoverContent align="start" className="w-36 p-1 md:hidden">
               <NavigationMenu className="max-w-none *:w-full">
                 <NavigationMenuList className="flex-col items-start gap-0 md:gap-2">
-                  {navigationLinks.map((link, index) => (
+                  {links.map((link, index) => (
                     <NavigationMenuItem key={index} className="w-full">
                       <NavigationMenuLink
                         asChild
@@ -90,7 +99,7 @@ export default function Header() {
           {/* Main nav */}
           <div className="flex items-center gap-6">
             <Link
-              href="/dashboard"
+              href="/u/dashboard"
               className="text-primary hover:text-primary/90"
             >
               <Logo />
@@ -98,7 +107,7 @@ export default function Header() {
             {/* Navigation menu */}
             <NavigationMenu className="max-md:hidden">
               <NavigationMenuList className="gap-2">
-                {navigationLinks.map((link, index) => (
+                {links.map((link, index) => (
                   <NavigationMenuItem key={index}>
                     <NavigationMenuLink
                       asChild

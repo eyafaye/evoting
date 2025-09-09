@@ -1,8 +1,35 @@
+"use client";
+
+import * as React from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+
+import { authClient } from "@/lib/auth-client";
+import Loader from "@/components/loader";
 
 import { LoginForm } from "./_components/login-form";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+
+  React.useEffect(() => {
+    if (session && !isPending) {
+      switch (session.user.role) {
+        case "admin":
+          router.push("/a/dashboard");
+          break;
+        case "org":
+          router.push("/o/dashboard");
+          break;
+        default:
+          router.push("/u/dashboard");
+      }
+    }
+  }, [session, router, isPending]);
+
+  if (isPending) return <Loader />;
+
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <div className="bg-muted relative hidden lg:block">
@@ -17,7 +44,7 @@ export default function LoginPage() {
             Acme Inc.
           </a>
         </div> */}
-        <div className="flex flex-col items-center justify-center gap-2 h-full mb-10">
+        <div className="mb-10 flex h-full flex-col items-center justify-center gap-2">
           <Image
             src="/images/ustp-logo.png"
             alt="USTP"

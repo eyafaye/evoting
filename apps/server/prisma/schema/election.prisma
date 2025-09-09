@@ -10,6 +10,7 @@ model Election {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  @@map("election")
 }
 
 model Position {
@@ -19,6 +20,7 @@ model Position {
   electionId String
 
   candidates Candidate[]
+  @@map("position")
 }
 
 model Candidate {
@@ -33,6 +35,7 @@ model Candidate {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  @@map("candidate")
 }
 
 enum ElectionStatus {

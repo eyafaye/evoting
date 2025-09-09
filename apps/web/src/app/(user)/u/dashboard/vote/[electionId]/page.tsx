@@ -6,5 +6,9 @@ export default async function ElectionPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return <Main />;
+  return (
+    <div className="min-h-screen w-full">
+      <Main id={slug} />
+    </div>
+  );
 }

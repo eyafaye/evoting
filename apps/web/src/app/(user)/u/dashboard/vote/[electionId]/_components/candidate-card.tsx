@@ -13,30 +13,28 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export interface Candidate {
-  id: string;
-  name: string;
-  position: string;
-  party?: string;
-  year: string;
-  major: string;
-  gpa?: number;
-  platform: string;
-  experience: string[];
-  image?: string;
-}
+import type {
+  Candidate,
+  Position,
+  User,
+} from "../../../../../../../../../server/prisma/generated/client";
+
+type CandidateWithStringDates = Omit<Candidate, "createdAt" | "updatedAt"> & {
+  user: Omit<User, "createdAt" | "updatedAt">;
+  position: Omit<Position, "createdAt" | "updatedAt">;
+  createdAt: string;
+  updatedAt: string;
+};
 
 interface CandidateCardProps {
-  candidate: Candidate;
-  isSelected: boolean;
-  onSelect: (candidateId: string) => void;
+  candidate: CandidateWithStringDates;
+  isSelected?: boolean;
   disabled?: boolean;
 }
 
 export function CandidateCard({
   candidate,
   isSelected,
-  onSelect,
   disabled,
 }: CandidateCardProps) {
   return (
@@ -46,11 +44,11 @@ export function CandidateCard({
           ? "border-blue-200 bg-blue-50 ring-2 ring-blue-500"
           : "border-gray-200 hover:shadow-md"
       } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
-      onClick={() => !disabled && onSelect(candidate.id)}
+      // onClick={() => !disabled && onSelect(candidate.id)}
     >
       <CardHeader>
         <div className="flex items-start space-x-4">
-          <Avatar className="h-16 w-16">
+          {/* <Avatar className="h-16 w-16">
             <AvatarImage
               src={candidate.image || "/placeholder.svg"}
               alt={candidate.name}
@@ -61,26 +59,26 @@ export function CandidateCard({
                 .map((n) => n[0])
                 .join("")}
             </AvatarFallback>
-          </Avatar>
+          </Avatar> */}
           <div className="flex-1 space-y-2">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">{candidate.name}</CardTitle>
+              <CardTitle className="text-lg">{candidate.user.name}</CardTitle>
               {isSelected && (
                 <Badge className="bg-blue-600 text-white">Selected</Badge>
               )}
             </div>
             <CardDescription className="text-base font-medium text-blue-600">
-              {candidate.position}
+              {candidate.position.name}
             </CardDescription>
-            {candidate.party && (
+            {/* {candidate.party && (
               <Badge variant="outline" className="w-fit">
                 {candidate.party}
               </Badge>
-            )}
+            )} */}
           </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      {/* <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div className="flex items-center space-x-2 text-gray-600">
             <GraduationCap className="h-4 w-4" />
@@ -128,7 +126,7 @@ export function CandidateCard({
         >
           {isSelected ? "Selected" : "Select Candidate"}
         </Button>
-      </CardContent>
+      </CardContent> */}
     </Card>
   );
 }
