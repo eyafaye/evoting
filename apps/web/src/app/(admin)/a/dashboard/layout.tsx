@@ -26,7 +26,7 @@ export default function DashboardLayout({
   return (
     <main>
       <Header links={links} />
-      <div className="flex items-center justify-center p-6">{children}</div>
+      <div className="flex items-center justify-center p-6 ">{children}</div>
     </main>
   );
 }

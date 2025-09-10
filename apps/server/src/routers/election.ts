@@ -16,7 +16,7 @@ export const electionRouter = router({
           },
         },
         orderBy: {
-          id: "asc",
+          createdAt: "desc",
         },
       });
     }),
@@ -44,6 +44,29 @@ export const electionRouter = router({
             },
           },
         });
+      }),
+  }),
+  delete: router({
+    id: protectedProcedure
+      .input(
+        z.object({
+          id: z.string().min(1),
+        })
+      )
+      .mutation(async ({ input }) => {
+        try {
+          return await prisma.election.delete({
+            where: {
+              id: input.id,
+            },
+          });
+        } catch (err) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to update election",
+            cause: err,
+          });
+        }
       }),
   }),
   create: protectedProcedure
@@ -80,6 +103,57 @@ export const electionRouter = router({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to create election",
+          cause: err,
+        });
+      }
+    }),
+  update: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().min(1),
+        title: z.string().min(1, "Election title is required").optional(),
+        description: z.string().min(1, "Description is required").optional(),
+        startDate: z
+          .string()
+          .transform((val) => new Date(val))
+          .optional(),
+        endDate: z
+          .string()
+          .transform((val) => new Date(val))
+          .optional(),
+        status: z.enum(ElectionStatus).optional(),
+        positions: z
+          .array(z.string().min(1, "Position name cannot be empty"))
+          .optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        return await prisma.election.update({
+          where: { id: input.id },
+          data: {
+            ...(input.title && { title: input.title }),
+            ...(input.description && { description: input.description }),
+            ...(input.startDate && { startDate: input.startDate }),
+            ...(input.endDate && { endDate: input.endDate }),
+            ...(input.status && { status: input.status }),
+            ...(input.positions && {
+              positions: {
+                deleteMany: {}, // remove existing
+                create: input.positions.map((pos) => ({
+                  name: pos,
+                })),
+              },
+            }),
+          },
+          include: {
+            positions: true,
+          },
+        });
+      } catch (err) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update election",
           cause: err,
         });
       }
