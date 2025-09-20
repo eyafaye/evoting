@@ -35,6 +35,9 @@ export const electionRouter = router({
             positions: {
               include: {
                 candidates: {
+                  orderBy: {
+                    createdAt: "asc",
+                  },
                   include: {
                     position: true,
                   },

@@ -47,4 +47,90 @@ export const candidateRouter = router({
 
       return candidate;
     }),
+
+  update: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().min(1, "Candidate ID is required"),
+        name: z.string().min(1, "Candidate name is required"),
+        party: z.string().nullable().optional(),
+        bio: z.string().min(1, "Bio is required"),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { id, name, bio, party } = input;
+
+      const candidate = await prisma.candidate.findUnique({
+        where: { id },
+        include: {
+          position: {
+            include: {
+              election: true,
+            },
+          },
+        },
+      });
+
+      if (!candidate) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Candidate not found",
+        });
+      }
+
+      if (candidate.position.election.status !== "UPCOMING") {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "Cannot update candidate once the election is active or completed",
+        });
+      }
+
+      const updated = await prisma.candidate.update({
+        where: { id },
+        data: {
+          name,
+          bio,
+          party,
+        },
+      });
+
+      return updated;
+    }),
+
+  delete: protectedProcedure
+    .input(z.object({ id: z.string().min(1, "Candidate ID is required") }))
+    .mutation(async ({ input }) => {
+      const { id } = input;
+
+      const candidate = await prisma.candidate.findUnique({
+        where: { id },
+        include: {
+          position: {
+            include: { election: true },
+          },
+        },
+      });
+
+      if (!candidate) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Candidate not found",
+        });
+      }
+
+      if (candidate.position.election.status !== "UPCOMING") {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "Cannot delete candidate once the election is active or completed",
+        });
+      }
+
+      await prisma.candidate.delete({
+        where: { id },
+      });
+
+      return { success: true };
+    }),
 });

@@ -3,18 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/utils/trpc";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import {
-  ArrowLeft,
-  Calendar,
-  Edit,
-  Loader2,
-  MapPin,
-  Plus,
-  Trash2,
-  Users,
-} from "lucide-react";
+import { ArrowLeft, Calendar, MapPin, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,85 +20,12 @@ import Loader from "@/components/loader";
 
 import { getStatusColor } from "../_lib";
 import CreateCandidateDialog from "./create-candidate-dialog";
+import DeleteCandidateButton from "./delete-candidate-button";
+import EditCandidateDialog from "./edit-candildate-dialog";
 
 interface PageProps {
   id: string;
 }
-
-// Mock data based on schema
-const mockElectionDetails = {
-  "1": {
-    id: "1",
-    title: "Student Government Elections 2024",
-    description: "Annual student government elections for all positions",
-    startDate: new Date("2024-03-15"),
-    endDate: new Date("2024-03-22"),
-    status: "UPCOMING" as const,
-    totalVotes: 0,
-    positions: [
-      {
-        id: "1",
-        name: "President",
-        candidates: [
-          {
-            id: "1",
-            name: "Alice Johnson",
-            bio: "Senior Computer Science major with leadership experience",
-          },
-          {
-            id: "2",
-            name: "Bob Smith",
-            bio: "Junior Business major, current class representative",
-          },
-          {
-            id: "3",
-            name: "Carol Davis",
-            bio: "Senior Engineering major, debate team captain",
-          },
-        ],
-      },
-      {
-        id: "2",
-        name: "Vice President",
-        candidates: [
-          {
-            id: "4",
-            name: "David Wilson",
-            bio: "Junior Political Science major",
-          },
-          {
-            id: "5",
-            name: "Emma Brown",
-            bio: "Sophomore Communications major",
-          },
-        ],
-      },
-      {
-        id: "3",
-        name: "Secretary",
-        candidates: [
-          {
-            id: "6",
-            name: "Frank Miller",
-            bio: "Senior English major with excellent writing skills",
-          },
-        ],
-      },
-      {
-        id: "4",
-        name: "Treasurer",
-        candidates: [
-          { id: "7", name: "Grace Lee", bio: "Junior Accounting major" },
-          {
-            id: "8",
-            name: "Henry Taylor",
-            bio: "Senior Finance major with internship experience",
-          },
-        ],
-      },
-    ],
-  },
-};
 
 export default function Page({ id }: PageProps) {
   const router = useRouter();
@@ -216,12 +134,8 @@ export default function Page({ id }: PageProps) {
                         </Badge>
                       </div>
                       <div className="flex space-x-2">
-                        <Button variant="outline" size="sm">
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <EditCandidateDialog data={candidate} />
+                        <DeleteCandidateButton id={candidate.id} />
                       </div>
                     </div>
                   ))}

@@ -38,7 +38,7 @@ interface HeaderProps {
 export default function Header({ links }: HeaderProps) {
   const pathname = usePathname();
   return (
-    <header className="bg-background text-foreground sticky top-0 border-b px-4 md:px-6">
+    <header className="bg-background text-foreground sticky top-0 border-b px-4 md:px-6 z-50">
       <div className="flex h-16 items-center justify-between gap-4">
         {/* Left side */}
         <div className="flex items-center gap-2">
@@ -129,7 +129,7 @@ export default function Header({ links }: HeaderProps) {
             {/* Info menu */}
             {/* <InfoMenu /> */}
             {/* Notification */}
-            <NotificationMenu />
+            {/* <NotificationMenu /> */}
           </div>
           {/* User menu */}
           <UserMenu />
