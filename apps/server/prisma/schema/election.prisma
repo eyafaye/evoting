@@ -10,6 +10,8 @@ model Election {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  vote      Vote[]
+
   @@map("election")
 }
 
@@ -20,21 +22,24 @@ model Position {
   electionId String
 
   candidates Candidate[]
+  vote       Vote[]
+
   @@map("position")
 }
 
 model Candidate {
-  id        String @id @default(cuid()) @map("_id")
-  voteCount Int    @default(0)
+  id    String  @id @default(cuid()) @map("_id")
+  name  String
+  bio   String
+  party String?
 
   position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
   positionId String
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId String
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  vote      Vote[]
+
   @@map("candidate")
 }
 
@@ -42,4 +47,18 @@ enum ElectionStatus {
   ACTIVE
   COMPLETED
   UPCOMING
+}
+
+model Vote {
+  id          String    @id @default(cuid()) @map("_id")
+  election    Election  @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  electionId  String
+  position    Position  @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  positionId  String
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  candidateId String
+  createdAt   DateTime  @default(now())
+
+  @@unique([electionId, positionId])
+  @@map("vote")
 }

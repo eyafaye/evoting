@@ -17,7 +17,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import InfoMenu from "./info-menu";
 import Logo from "./logo";
 import NotificationMenu from "./notification-menu";
 import UserMenu from "./user-menu";
@@ -128,7 +127,7 @@ export default function Header({ links }: HeaderProps) {
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             {/* Info menu */}
-            <InfoMenu />
+            {/* <InfoMenu /> */}
             {/* Notification */}
             <NotificationMenu />
           </div>

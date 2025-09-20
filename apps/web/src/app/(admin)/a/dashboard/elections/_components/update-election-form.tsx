@@ -53,7 +53,7 @@ import type {
 } from "../../../../../../../../server/prisma/generated/client";
 import { ElectionStatus } from "../../../../../../../../server/prisma/generated/enums";
 
-type UpdateElectionDialogProps = {
+interface UpdateElectionDialogProps {
   election: Omit<
     Election,
     "createdAt" | "updatedAt" | "startDate" | "endDate"
@@ -65,7 +65,7 @@ type UpdateElectionDialogProps = {
     updatedAt: string;
   };
   disabled?: boolean;
-};
+}
 
 export function UpdateElectionDialog({
   election,

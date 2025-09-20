@@ -1,14 +1,10 @@
-import Main from "./_components/main";
+import Page from "./_components";
 
 export default async function ElectionPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ electionId: string }>;
 }) {
-  const { slug } = await params;
-  return (
-    <div className="min-h-screen w-full">
-      <Main id={slug} />
-    </div>
-  );
+  const { electionId } = await params;
+  return <Page id={electionId} />;
 }

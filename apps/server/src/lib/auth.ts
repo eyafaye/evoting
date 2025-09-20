@@ -1,12 +1,14 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "../../prisma";
-import { admin, customSession } from "better-auth/plugins";
+import { admin as adminPlugin, customSession } from "better-auth/plugins";
 
-async function getUserInfo(userId: string): Promise<{ role: string | null }> {
+async function getUserInfo(
+  userId: string
+): Promise<{ role: string | null; party: string | null }> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { role: true },
+    select: { role: true, party: true },
   });
 
   if (!user) {
@@ -15,6 +17,7 @@ async function getUserInfo(userId: string): Promise<{ role: string | null }> {
 
   return {
     role: user.role || "",
+    party: user.party || null,
   };
 }
 
@@ -33,14 +36,22 @@ export const auth = betterAuth({
       httpOnly: true,
     },
   },
+  user: {
+    additionalFields: {
+      party: {
+        type: "string",
+      },
+    },
+  },
   plugins: [
-    admin(),
+    adminPlugin(),
     customSession(async ({ user, session }) => {
       const userInfo = await getUserInfo(session.userId);
       return {
         user: {
           ...user,
           role: userInfo.role,
+          party: userInfo.party,
         },
         session,
       };

@@ -9,9 +9,8 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
-  candidates Candidate[]
-
   role       String?
+  party      String?
   banned     Boolean?  @default(false)
   banReason  String?
   banExpires DateTime?

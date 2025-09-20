@@ -22,7 +22,7 @@ export default function Home() {
   }
 
   return (
-    <div className="w-full space-y-8">
+    <div className="container w-full space-y-4">
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-yellow-400 via-blue-700 to-indigo-800 p-8">
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="relative z-10">

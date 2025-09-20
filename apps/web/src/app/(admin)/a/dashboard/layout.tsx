@@ -8,7 +8,7 @@ import Loader from "@/components/loader";
 
 const links: Links = [
   { href: "/a/dashboard/elections", label: "Elections" },
-  { href: "#", label: "Results" },
+  { href: "/a/dashboard/users", label: "Users" },
 ];
 
 export default function DashboardLayout({

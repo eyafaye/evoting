@@ -1,15 +1,27 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+
+import { authClient } from "@/lib/auth-client";
 import Header, { type Links } from "@/components/header";
+import Loader from "@/components/loader";
 
 const links: Links = [
   { href: "/u/dashboard/vote", label: "Vote" },
   { href: "#", label: "Results" },
 ];
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+
+  if (isPending) return <Loader />;
+
+  if (!session || session.user.role !== "user") return router.push("/login");
   return (
     <main>
       <Header links={links} />

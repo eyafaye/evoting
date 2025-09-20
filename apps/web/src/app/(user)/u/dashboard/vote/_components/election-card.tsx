@@ -13,20 +13,25 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export interface Election {
-  id: string;
-  title: string;
-  description: string;
-  startDate: string;
-  endDate: string;
-  status: "upcoming" | "active" | "completed";
-  totalVotes: number;
-  hasVoted: boolean;
-  positions: string[];
-}
+import type {
+  Election,
+  Position,
+  Vote,
+} from "../../../../../../../../server/prisma/generated/client";
 
 interface ElectionCardProps {
-  election: Election;
+  election: Omit<
+    Election,
+    "createdAt" | "updatedAt" | "startDate" | "endDate"
+  > & {
+    positions: Position[];
+    startDate: string;
+    endDate: string;
+    createdAt: string;
+    updatedAt: string;
+    hasVotedAllPositions: boolean;
+    vote: (Omit<Vote, "createdAt"> & { createdAt: string })[];
+  };
 }
 
 export function ElectionCard({ election }: ElectionCardProps) {
@@ -74,7 +79,7 @@ export function ElectionCard({ election }: ElectionCardProps) {
           </div>
           <div className="flex items-center space-x-2">
             <Users className="h-4 w-4" />
-            <span>{election.totalVotes} votes cast</span>
+            <span>{election.vote.length} votes cast</span>
           </div>
           <div className="flex items-center space-x-2">
             <Clock className="h-4 w-4" />
@@ -84,14 +89,14 @@ export function ElectionCard({ election }: ElectionCardProps) {
 
         <div className="flex flex-wrap gap-2">
           {election.positions.map((position) => (
-            <Badge key={position} variant="secondary" className="text-xs">
-              {position}
+            <Badge key={position.id} variant="secondary" className="text-xs">
+              {position.name}
             </Badge>
           ))}
         </div>
 
         <div className="flex items-center justify-between pt-2">
-          {election.hasVoted ? (
+          {election.hasVotedAllPositions ? (
             <div className="flex items-center space-x-2 text-green-600">
               <div className="h-2 w-2 rounded-full bg-green-600"></div>
               <span className="text-sm font-medium">Vote submitted</span>
@@ -103,15 +108,13 @@ export function ElectionCard({ election }: ElectionCardProps) {
             </div>
           )}
 
-          <Button
-            variant="default"
-            disabled={election.status !== "active" || election.hasVoted}
-            asChild
-          >
-            <Link href={`/dashboard/vote/${election.id}`}>
-              {election.hasVoted ? "View Vote" : "Vote Now"}
-            </Link>
-          </Button>
+          {election.status !== "ACTIVE" && (
+            <Button variant="default" asChild>
+              <Link href={`/u/dashboard/vote/${election.id}`}>
+                {election.hasVotedAllPositions ? "View Vote" : "Vote Now"}
+              </Link>
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>

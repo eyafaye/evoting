@@ -27,7 +27,7 @@ export const electionRouter = router({
         })
       )
       .query(async ({ input }) => {
-        return await prisma.election.findUnique({
+        return await prisma.election.findFirst({
           where: {
             id: input.id,
           },
@@ -36,7 +36,6 @@ export const electionRouter = router({
               include: {
                 candidates: {
                   include: {
-                    user: true,
                     position: true,
                   },
                 },
@@ -45,6 +44,49 @@ export const electionRouter = router({
           },
         });
       }),
+    slug: router({
+      user: protectedProcedure
+        .input(
+          z.object({
+            userId: z.string().optional(),
+          })
+        )
+        .query(async ({ input }) => {
+          const { userId } = input;
+          const elections = await prisma.election.findMany({
+            include: {
+              vote: {
+                where: {
+                  id: userId,
+                },
+              },
+              positions: {
+                include: {
+                  candidates: true,
+                },
+              },
+            },
+            orderBy: {
+              createdAt: "desc",
+            },
+          });
+
+          // Now compute for each election whether user voted for all positions
+          const electionsWithVotedAll = elections.map((e) => {
+            const positionCount = e.positions.length;
+            // Get unique positionIds from votes in this election for this user
+            const votedPositionIds = new Set(e.vote.map((v) => v.positionId));
+            const votedCount = votedPositionIds.size;
+
+            return {
+              ...e,
+              hasVotedAllPositions: votedCount === positionCount,
+            };
+          });
+
+          return electionsWithVotedAll;
+        }),
+    }),
   }),
   delete: router({
     id: protectedProcedure
@@ -139,7 +181,7 @@ export const electionRouter = router({
             ...(input.status && { status: input.status }),
             ...(input.positions && {
               positions: {
-                deleteMany: {}, // remove existing
+                deleteMany: {},
                 create: input.positions.map((pos) => ({
                   name: pos,
                 })),
