@@ -21,11 +21,6 @@ import Logo from "./logo";
 import NotificationMenu from "./notification-menu";
 import UserMenu from "./user-menu";
 
-const navigationLinks: { href: Route; label: string }[] = [
-  { href: "/u/dashboard/vote", label: "Vote" },
-  { href: "#", label: "Results" },
-];
-
 export type Links = {
   href: Route;
   label: string;
@@ -38,7 +33,7 @@ interface HeaderProps {
 export default function Header({ links }: HeaderProps) {
   const pathname = usePathname();
   return (
-    <header className="bg-background text-foreground sticky top-0 border-b px-4 md:px-6 z-50">
+    <header className="bg-background text-foreground sticky top-0 z-50 border-b px-4 md:px-6">
       <div className="flex h-16 items-center justify-between gap-4">
         {/* Left side */}
         <div className="flex items-center gap-2">
@@ -123,15 +118,8 @@ export default function Header({ links }: HeaderProps) {
             </NavigationMenu>
           </div>
         </div>
-        {/* Right side */}
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            {/* Info menu */}
-            {/* <InfoMenu /> */}
-            {/* Notification */}
-            {/* <NotificationMenu /> */}
-          </div>
-          {/* User menu */}
+          <div className="flex items-center gap-2"></div>
           <UserMenu />
         </div>
       </div>

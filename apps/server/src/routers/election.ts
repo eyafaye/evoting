@@ -32,6 +32,11 @@ export const electionRouter = router({
             id: input.id,
           },
           include: {
+            vote: {
+              include: {
+                user: true,
+              },
+            },
             positions: {
               include: {
                 candidates: {
@@ -54,18 +59,20 @@ export const electionRouter = router({
             userId: z.string().optional(),
           })
         )
-        .query(async ({ input }) => {
+        .query(async ({ input, ctx }) => {
           const { userId } = input;
+          const currentUserId = userId || ctx.session.user.id;
+          
           const elections = await prisma.election.findMany({
             include: {
-              vote: {
-                where: {
-                  id: userId,
-                },
-              },
               positions: {
                 include: {
                   candidates: true,
+                },
+              },
+              vote: {
+                where: {
+                  userId: currentUserId,
                 },
               },
             },
@@ -84,12 +91,62 @@ export const electionRouter = router({
             return {
               ...e,
               hasVotedAllPositions: votedCount === positionCount,
+              hasVoted: votedCount > 0,
             };
           });
 
           return electionsWithVotedAll;
         }),
     }),
+    hasUserVoted: protectedProcedure
+      .input(
+        z.object({
+          electionId: z.string().min(1),
+          userId: z.string().optional(),
+        })
+      )
+      .query(async ({ input, ctx }) => {
+        const { electionId, userId } = input;
+        const currentUserId = userId || ctx.session.user.id;
+
+        // Check if user has any votes in this election
+        const userVotes = await prisma.vote.findMany({
+          where: {
+            electionId,
+            userId: currentUserId,
+          },
+          include: {
+            position: true,
+            candidate: true,
+          },
+        });
+
+        // Get election details to check total positions
+        const election = await prisma.election.findUnique({
+          where: { id: electionId },
+          include: {
+            positions: true,
+          },
+        });
+
+        if (!election) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Election not found",
+          });
+        }
+
+        const hasVoted = userVotes.length > 0;
+        const hasVotedAllPositions = userVotes.length === election.positions.length;
+
+        return {
+          hasVoted,
+          hasVotedAllPositions,
+          votes: userVotes,
+          totalPositions: election.positions.length,
+          votedPositions: userVotes.length,
+        };
+      }),
   }),
   delete: router({
     id: protectedProcedure

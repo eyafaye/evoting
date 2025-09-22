@@ -1228,6 +1228,7 @@ export const VoteScalarFieldEnum = {
   electionId: 'electionId',
   positionId: 'positionId',
   candidateId: 'candidateId',
+  userId: 'userId',
   createdAt: 'createdAt'
 } as const
 

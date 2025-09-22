@@ -30,6 +30,7 @@ interface ElectionCardProps {
     createdAt: string;
     updatedAt: string;
     hasVotedAllPositions: boolean;
+    hasVoted: boolean;
     vote: (Omit<Vote, "createdAt"> & { createdAt: string })[];
   };
 }
@@ -101,6 +102,11 @@ export function ElectionCard({ election }: ElectionCardProps) {
               <div className="h-2 w-2 rounded-full bg-green-600"></div>
               <span className="text-sm font-medium">Vote submitted</span>
             </div>
+          ) : election.hasVoted ? (
+            <div className="flex items-center space-x-2 text-yellow-600">
+              <div className="h-2 w-2 rounded-full bg-yellow-600"></div>
+              <span className="text-sm font-medium">Partially voted</span>
+            </div>
           ) : (
             <div className="flex items-center space-x-2 text-gray-500">
               <div className="h-2 w-2 rounded-full bg-gray-400"></div>
@@ -108,7 +114,7 @@ export function ElectionCard({ election }: ElectionCardProps) {
             </div>
           )}
 
-          {election.status !== "ACTIVE" && (
+          {election.status === "ACTIVE" && (
             <Button variant="default" asChild>
               <Link href={`/u/dashboard/vote/${election.id}`}>
                 {election.hasVotedAllPositions ? "View Vote" : "Vote Now"}

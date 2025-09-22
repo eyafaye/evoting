@@ -3,6 +3,7 @@ import { candidateRouter } from "./candidate";
 import { electionRouter } from "./election";
 import { todoRouter } from "./todo";
 import { userRouter } from "./user";
+import { voteRouter } from "./vote";
 
 export const appRouter = router({
   healthCheck: publicProcedure.query(() => {
@@ -17,6 +18,7 @@ export const appRouter = router({
   todo: todoRouter,
   election: electionRouter,
   user: userRouter,
-  candidate: candidateRouter
+  candidate: candidateRouter,
+  vote: voteRouter
 });
 export type AppRouter = typeof appRouter;
