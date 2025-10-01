@@ -179,7 +179,6 @@ export const electionRouter = router({
         description: z.string().min(1, "Description is required"),
         startDate: z.string().transform((val) => new Date(val)),
         endDate: z.string().transform((val) => new Date(val)),
-        status: z.enum(ElectionStatus),
         positions: z.array(z.string().min(1, "Position name cannot be empty")),
         organizationId: z.string().min(1, "Organization is required"),
       })
@@ -192,7 +191,6 @@ export const electionRouter = router({
             description: input.description,
             startDate: input.startDate,
             endDate: input.endDate,
-            status: input.status,
             positions: {
               create: input.positions.map((pos) => ({
                 name: pos,
@@ -234,7 +232,10 @@ export const electionRouter = router({
         positions: z
           .array(z.string().min(1, "Position name cannot be empty"))
           .optional(),
-        organizationId: z.string().min(1, "Organization is required").optional(),
+        organizationId: z
+          .string()
+          .min(1, "Organization is required")
+          .optional(),
       })
     )
     .mutation(async ({ input }) => {

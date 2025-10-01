@@ -335,7 +335,7 @@ export type ElectionCreateInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -350,7 +350,7 @@ export type ElectionUncheckedCreateInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   organizationId: string
   createdAt?: Date | string
@@ -395,7 +395,7 @@ export type ElectionCreateManyInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   organizationId: string
   createdAt?: Date | string
@@ -577,7 +577,7 @@ export type ElectionCreateWithoutPositionsInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -591,7 +591,7 @@ export type ElectionUncheckedCreateWithoutPositionsInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   organizationId: string
   createdAt?: Date | string
@@ -649,7 +649,7 @@ export type ElectionCreateWithoutVoteInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -663,7 +663,7 @@ export type ElectionUncheckedCreateWithoutVoteInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   organizationId: string
   createdAt?: Date | string
@@ -721,7 +721,7 @@ export type ElectionCreateWithoutOrganizationInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -735,7 +735,7 @@ export type ElectionUncheckedCreateWithoutOrganizationInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -791,7 +791,7 @@ export type ElectionCreateManyOrganizationInput = {
   description: string
   startDate: Date | string
   endDate: Date | string
-  status: $Enums.ElectionStatus
+  status?: $Enums.ElectionStatus
   totalVotes?: number
   createdAt?: Date | string
   updatedAt?: Date | string

@@ -35,6 +35,7 @@ export function UpdateUserDialog({
   user,
   open,
   onOpenChange,
+  menuTriggerRef,
 }: UpdateUserDialogProps) {
   const qc = useQueryClient();
   const { mutateAsync } = useMutation(trpc.user.update.mutationOptions({}));
@@ -74,7 +75,7 @@ export function UpdateUserDialog({
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[420px]">
+      <DialogContent className="w-[420px]" finalFocus={menuTriggerRef}>
         <DialogHeader>
           <DialogTitle>Edit user</DialogTitle>
           <DialogDescription>

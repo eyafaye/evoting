@@ -48,8 +48,6 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 import { ElectionSchema, formatDateLocal, positions } from "../_lib";
-import type { Organization } from "../../../../../../../../server/prisma/generated/client";
-import { ElectionStatus } from "../../../../../../../../server/prisma/generated/enums";
 
 export function CreateElectionDialog() {
   const qc = useQueryClient();
@@ -73,7 +71,6 @@ export function CreateElectionDialog() {
       description: "",
       startDate: "",
       endDate: "",
-      status: ElectionStatus.UPCOMING as ElectionStatus,
       positions: [] as string[],
       organizationId: "",
     },
@@ -356,44 +353,6 @@ export function CreateElectionDialog() {
               }}
             </form.Field>
           </div>
-          <form.Field name="status">
-            {(field) => (
-              <div className="space-y-2">
-                <Label htmlFor={field.name}>Status</Label>
-                <Select
-                  value={field.state.value}
-                  onValueChange={(val) =>
-                    field.handleChange(val as ElectionStatus)
-                  }
-                  disabled={form.state.isSubmitting}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectLabel>Status</SelectLabel>
-                      <SelectItem value={ElectionStatus.UPCOMING}>
-                        Upcoming
-                      </SelectItem>
-                      <SelectItem value={ElectionStatus.ACTIVE}>
-                        Active
-                      </SelectItem>
-                      <SelectItem value={ElectionStatus.COMPLETED}>
-                        Completed
-                      </SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-destructive text-sm">
-                    {error?.message}
-                  </p>
-                ))}
-              </div>
-            )}
-          </form.Field>
-
           <form.Field name="positions">
             {(field) => (
               <div className="space-y-2">

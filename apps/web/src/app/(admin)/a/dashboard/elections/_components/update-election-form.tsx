@@ -93,7 +93,6 @@ export function UpdateElectionDialog({
       description: election.description,
       startDate: election.startDate,
       endDate: election.endDate,
-      status: election.status,
       positions: election.positions.map((p) => p.name),
       organizationId: election.organizationId,
     },
@@ -362,45 +361,6 @@ export function UpdateElectionDialog({
               }}
             </form.Field>
           </div>
-          {/* Status */}
-          <form.Field name="status">
-            {(field) => (
-              <div className="space-y-2">
-                <Label>Status</Label>
-                <Select
-                  value={field.state.value}
-                  onValueChange={(val) =>
-                    field.handleChange(val as ElectionStatus)
-                  }
-                  disabled={form.state.isSubmitting || disabled}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectLabel>Status</SelectLabel>
-                      <SelectItem value={ElectionStatus.UPCOMING}>
-                        Upcoming
-                      </SelectItem>
-                      <SelectItem value={ElectionStatus.ACTIVE}>
-                        Active
-                      </SelectItem>
-                      <SelectItem value={ElectionStatus.COMPLETED}>
-                        Completed
-                      </SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-destructive text-sm">
-                    {error?.message}
-                  </p>
-                ))}
-              </div>
-            )}
-          </form.Field>
-          {/* Positions */}
           <form.Field name="positions">
             {(field) => (
               <div className="space-y-2">

@@ -4,7 +4,7 @@ model Election {
   description String
   startDate   DateTime
   endDate     DateTime
-  status      ElectionStatus
+  status      ElectionStatus @default(UPCOMING)
   totalVotes  Int            @default(0)
   positions   Position[]
 

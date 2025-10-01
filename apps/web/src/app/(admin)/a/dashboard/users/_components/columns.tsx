@@ -4,7 +4,14 @@ import * as React from "react";
 import { trpc } from "@/utils/trpc";
 import { useMutation } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Copy, Image, MoreHorizontal, Pen, PenBox } from "lucide-react";
+import {
+  BuildingIcon,
+  Copy,
+  Image,
+  MoreHorizontal,
+  Pen,
+  PenBox,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +37,7 @@ import {
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 
 import type { User } from "../../../../../../../../server/prisma/generated/client";
+import OrganizationsDialog from "./organizations-dialog";
 import { UpdateUserDialog } from "./update-user-dialog";
 
 // import ImageUploader from "@/components/image-uploader";
@@ -126,6 +134,7 @@ export const columns: ColumnDef<User>[] = [
       const user = row.original;
       const menuTriggerRef = React.useRef<HTMLButtonElement>(null);
       const [editDialogOpen, setEditDialogOpen] = React.useState(false);
+      const [orgDialogOpen, setOrgDialogOpen] = React.useState(false);
 
       return (
         <React.Fragment>
@@ -145,6 +154,10 @@ export const columns: ColumnDef<User>[] = [
                   <Pen />
                   <span>Edit</span>
                 </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setOrgDialogOpen(true)}>
+                  <BuildingIcon />
+                  <span>Organizations</span>
+                </DropdownMenuItem>
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -152,6 +165,12 @@ export const columns: ColumnDef<User>[] = [
             user={user}
             open={editDialogOpen}
             onOpenChange={setEditDialogOpen}
+            menuTriggerRef={menuTriggerRef}
+          />
+          <OrganizationsDialog
+            userId={user.id}
+            open={orgDialogOpen}
+            onOpenChange={setOrgDialogOpen}
             menuTriggerRef={menuTriggerRef}
           />
         </React.Fragment>

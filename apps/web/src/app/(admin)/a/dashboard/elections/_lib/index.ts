@@ -1,7 +1,5 @@
 import z from "zod";
 
-import { ElectionStatus } from "../../../../../../../../server/prisma/generated/enums";
-
 export const positions = [
   { value: "president", label: "President" },
   { value: "vice-president", label: "Vice President" },
@@ -36,7 +34,6 @@ export const ElectionSchema = z.object({
   description: z.string().min(1, "Description is required"),
   startDate: z.string().min(1, "Start date is required"),
   endDate: z.string().min(1, "End date is required"),
-  status: z.enum(ElectionStatus),
   positions: z.array(z.string()).min(1, "At least one position is required"),
   organizationId: z.string().min(1, "Organization is required"),
 });
