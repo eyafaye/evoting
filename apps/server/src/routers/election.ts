@@ -62,7 +62,7 @@ export const electionRouter = router({
         .query(async ({ input, ctx }) => {
           const { userId } = input;
           const currentUserId = userId || ctx.session.user.id;
-          
+
           const elections = await prisma.election.findMany({
             include: {
               positions: {
@@ -137,7 +137,8 @@ export const electionRouter = router({
         }
 
         const hasVoted = userVotes.length > 0;
-        const hasVotedAllPositions = userVotes.length === election.positions.length;
+        const hasVotedAllPositions =
+          userVotes.length === election.positions.length;
 
         return {
           hasVoted,
@@ -180,6 +181,7 @@ export const electionRouter = router({
         endDate: z.string().transform((val) => new Date(val)),
         status: z.enum(ElectionStatus),
         positions: z.array(z.string().min(1, "Position name cannot be empty")),
+        organizationId: z.string().min(1, "Organization is required"),
       })
     )
     .mutation(async ({ input }) => {
@@ -195,6 +197,11 @@ export const electionRouter = router({
               create: input.positions.map((pos) => ({
                 name: pos,
               })),
+            },
+            organization: {
+              connect: {
+                id: input.organizationId,
+              },
             },
           },
           include: {
@@ -227,6 +234,7 @@ export const electionRouter = router({
         positions: z
           .array(z.string().min(1, "Position name cannot be empty"))
           .optional(),
+        organizationId: z.string().min(1, "Organization is required").optional(),
       })
     )
     .mutation(async ({ input }) => {
@@ -247,6 +255,11 @@ export const electionRouter = router({
                 })),
               },
             }),
+            organization: {
+              connect: {
+                id: input.organizationId,
+              },
+            },
           },
           include: {
             positions: true,

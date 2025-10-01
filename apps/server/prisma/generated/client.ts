@@ -84,6 +84,16 @@ export type Candidate = Prisma.CandidateModel
  */
 export type Vote = Prisma.VoteModel
 /**
+ * Model Organization
+ * 
+ */
+export type Organization = Prisma.OrganizationModel
+/**
+ * Model OrganizationMember
+ * 
+ */
+export type OrganizationMember = Prisma.OrganizationMemberModel
+/**
  * Model Todo
  * 
  */

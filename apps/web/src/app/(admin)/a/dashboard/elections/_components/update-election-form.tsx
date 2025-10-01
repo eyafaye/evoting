@@ -3,8 +3,8 @@
 import React from "react";
 import { trpc } from "@/utils/trpc";
 import { useForm } from "@tanstack/react-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDownIcon, Edit, Pencil } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronDownIcon, Edit, Loader2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -75,6 +75,16 @@ export function UpdateElectionDialog({
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = React.useState(false);
 
+  const {
+    data: organizations,
+    isLoading,
+    isError,
+  } = useQuery(
+    trpc.organization.get.all.queryOptions(undefined, {
+      enabled: isOpen,
+    })
+  );
+
   const { mutateAsync } = useMutation(trpc.election.update.mutationOptions());
 
   const form = useForm({
@@ -85,6 +95,7 @@ export function UpdateElectionDialog({
       endDate: election.endDate,
       status: election.status,
       positions: election.positions.map((p) => p.name),
+      organizationId: election.organizationId,
     },
     onSubmit: async ({ value }) => {
       await mutateAsync(
@@ -157,7 +168,6 @@ export function UpdateElectionDialog({
               </div>
             )}
           </form.Field>
-          {/* Description */}
           <form.Field name="description">
             {(field) => (
               <div className="space-y-2">
@@ -177,7 +187,52 @@ export function UpdateElectionDialog({
               </div>
             )}
           </form.Field>
-          {/* Dates */}
+          <form.Field name="organizationId">
+            {(field) => {
+              return (
+                <div className="space-y-2">
+                  <Label htmlFor={field.name}>
+                    Organization
+                    {isLoading && <Loader2 className="size-3 animate-spin" />}
+                  </Label>
+                  <Select
+                    value={field.state.value}
+                    onValueChange={(value) => {
+                      field.handleChange(value);
+                    }}
+                    disabled={form.state.isSubmitting || isLoading}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select organization..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectLabel>Organizations</SelectLabel>
+                        {organizations?.map((org) => (
+                          <SelectItem key={org.id} value={org.id}>
+                            <div className="flex flex-col items-start">
+                              <span className="font-medium">
+                                {org.name} ({org.shortName})
+                              </span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+
+                  {field.state.meta.errors.map((error) => (
+                    <p
+                      key={error?.message}
+                      className="text-destructive text-sm"
+                    >
+                      {error?.message}
+                    </p>
+                  ))}
+                </div>
+              );
+            }}
+          </form.Field>
           <div className="grid grid-cols-2 gap-4">
             <form.Field name="startDate">
               {(field) => {

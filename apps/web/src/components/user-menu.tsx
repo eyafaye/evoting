@@ -42,6 +42,7 @@ export default function UserMenu() {
           <DropdownMenuSeparator />
           <DropdownMenuItem>{session.user.email}</DropdownMenuItem>
           <DropdownMenuItem
+            nativeButton
             render={
               <Button
                 variant="destructive"

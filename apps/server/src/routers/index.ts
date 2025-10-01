@@ -1,6 +1,7 @@
 import { protectedProcedure, publicProcedure, router } from "../lib/trpc";
 import { candidateRouter } from "./candidate";
 import { electionRouter } from "./election";
+import { organizationRouter } from "./organization";
 import { todoRouter } from "./todo";
 import { userRouter } from "./user";
 import { voteRouter } from "./vote";
@@ -17,6 +18,7 @@ export const appRouter = router({
   }),
   todo: todoRouter,
   election: electionRouter,
+  organization: organizationRouter,
   user: userRouter,
   candidate: candidateRouter,
   vote: voteRouter

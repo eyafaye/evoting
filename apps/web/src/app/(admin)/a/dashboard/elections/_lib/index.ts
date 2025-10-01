@@ -38,6 +38,7 @@ export const ElectionSchema = z.object({
   endDate: z.string().min(1, "End date is required"),
   status: z.enum(ElectionStatus),
   positions: z.array(z.string()).min(1, "At least one position is required"),
+  organizationId: z.string().min(1, "Organization is required"),
 });
 
 export function formatDateLocal(date: Date) {

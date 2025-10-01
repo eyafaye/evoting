@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
+import { convertSegmentPathToStaticExportFilename } from "next/dist/shared/lib/segment-cache/segment-value-encoding";
 import { trpc } from "@/utils/trpc";
 import { useForm } from "@tanstack/react-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDownIcon, Plus } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronDown, ChevronDownIcon, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -47,12 +48,22 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 import { ElectionSchema, formatDateLocal, positions } from "../_lib";
+import type { Organization } from "../../../../../../../../server/prisma/generated/client";
 import { ElectionStatus } from "../../../../../../../../server/prisma/generated/enums";
 
 export function CreateElectionDialog() {
   const qc = useQueryClient();
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = React.useState(false);
+  const {
+    data: organizations,
+    isLoading,
+    isError,
+  } = useQuery(
+    trpc.organization.get.all.queryOptions(undefined, {
+      enabled: isCreateDialogOpen,
+    })
+  );
 
   const { mutateAsync } = useMutation(trpc.election.create.mutationOptions());
 
@@ -64,6 +75,7 @@ export function CreateElectionDialog() {
       endDate: "",
       status: ElectionStatus.UPCOMING as ElectionStatus,
       positions: [] as string[],
+      organizationId: "",
     },
     onSubmit: async ({ value }) => {
       await mutateAsync(value, {
@@ -151,12 +163,61 @@ export function CreateElectionDialog() {
               </div>
             )}
           </form.Field>
+          <form.Field name="organizationId">
+            {(field) => {
+              return (
+                <div className="space-y-2">
+                  <Label htmlFor={field.name}>
+                    Organization{" "}
+                    {isLoading && <Loader2 className="size-3 animate-spin" />}
+                  </Label>
+                  <Select
+                    value={field.state.value}
+                    onValueChange={(value) => {
+                      field.handleChange(value);
+                    }}
+                    disabled={form.state.isSubmitting || isLoading}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select organization..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectLabel>Organizations</SelectLabel>
+                        {organizations?.map((org) => (
+                          <SelectItem key={org.id} value={org.id}>
+                            <div className="flex flex-col items-start">
+                              <span className="font-medium">
+                                {org.name} ({org.shortName})
+                              </span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+
+                  {field.state.meta.errors.map((error) => (
+                    <p
+                      key={error?.message}
+                      className="text-destructive text-sm"
+                    >
+                      {error?.message}
+                    </p>
+                  ))}
+                </div>
+              );
+            }}
+          </form.Field>
           <div className="grid grid-cols-2 gap-4">
             <form.Field name="startDate">
               {(field) => {
                 const selectedDate = field.state.value
                   ? new Date(field.state.value)
                   : undefined;
+
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
 
                 return (
                   <div className="space-y-2">
@@ -186,6 +247,13 @@ export function CreateElectionDialog() {
                           mode="single"
                           selected={selectedDate}
                           captionLayout="dropdown"
+                          // Disable all dates before or equal to today
+                          disabled={(date) => {
+                            // Set the time to midnight for comparison
+                            const d = new Date(date);
+                            d.setHours(0, 0, 0, 0);
+                            return d <= today;
+                          }}
                           onSelect={(date) => {
                             if (date) {
                               field.handleChange(formatDateLocal(date));
@@ -195,7 +263,6 @@ export function CreateElectionDialog() {
                       </PopoverContent>
                     </Popover>
 
-                    {/* hidden input keeps form + validation happy */}
                     <input
                       type="hidden"
                       name={field.name}
@@ -222,6 +289,9 @@ export function CreateElectionDialog() {
                   ? new Date(field.state.value)
                   : undefined;
 
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
                 return (
                   <div className="space-y-2">
                     <Label htmlFor={field.name}>Start Date</Label>
@@ -250,6 +320,13 @@ export function CreateElectionDialog() {
                           mode="single"
                           selected={selectedDate}
                           captionLayout="dropdown"
+                          // Disable all dates before or equal to today
+                          disabled={(date) => {
+                            // Set the time to midnight for comparison
+                            const d = new Date(date);
+                            d.setHours(0, 0, 0, 0);
+                            return d <= today;
+                          }}
                           onSelect={(date) => {
                             if (date) {
                               field.handleChange(formatDateLocal(date));
@@ -259,7 +336,6 @@ export function CreateElectionDialog() {
                       </PopoverContent>
                     </Popover>
 
-                    {/* hidden input keeps form + validation happy */}
                     <input
                       type="hidden"
                       name={field.name}

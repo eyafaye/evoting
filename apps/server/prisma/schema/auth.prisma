@@ -16,6 +16,8 @@ model User {
   banReason  String?
   banExpires DateTime?
 
+  organizationMemberships OrganizationMember[]
+
   @@unique([email])
   @@map("user")
 }

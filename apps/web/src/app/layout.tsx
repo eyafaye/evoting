@@ -27,10 +27,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.className} antialiased isolate`}>
-        <Providers>
-          <div className="grid h-svh grid-rows-[auto_1fr]">{children}</div>
-        </Providers>
+      <body className={`${geistSans.className} isolate antialiased`}>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

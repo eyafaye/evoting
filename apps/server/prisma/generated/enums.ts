@@ -15,3 +15,11 @@ export const ElectionStatus = {
 } as const
 
 export type ElectionStatus = (typeof ElectionStatus)[keyof typeof ElectionStatus]
+
+
+export const OrganizationRole = {
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER'
+} as const
+
+export type OrganizationRole = (typeof OrganizationRole)[keyof typeof OrganizationRole]

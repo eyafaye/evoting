@@ -8,6 +8,9 @@ model Election {
   totalVotes  Int            @default(0)
   positions   Position[]
 
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId   String
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   vote      Vote[]

@@ -7,6 +7,7 @@ import {
   BarChart3,
   Calendar,
   Edit,
+  Loader2,
   Pause,
   Play,
   Settings,
@@ -43,7 +44,13 @@ export default function ElectionsPage() {
   const { mutateAsync: mutateAsyncDelete, isPending: isPendingDelete } =
     useMutation(trpc.election.delete.id.mutationOptions());
 
-  if (isLoading) return <Loader />;
+  if (isLoading) {
+    return (
+      <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">
+        <Loader2 className="text-primary animate-spin" />
+      </div>
+    );
+  }
 
   if (isError || !data) {
     return (
