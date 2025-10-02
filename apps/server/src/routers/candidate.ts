@@ -4,17 +4,55 @@ import prisma from "../../prisma";
 import { protectedProcedure, router } from "../lib/trpc";
 
 export const candidateRouter = router({
+  get: router({
+    availableUsers: protectedProcedure
+      .input(
+        z.object({
+          positionId: z.string().min(1, "Position ID is required"),
+        })
+      )
+      .query(async ({ input }) => {
+        const { positionId } = input;
+
+        // Get all users who are not already candidates for this position
+        const users = await prisma.user.findMany({
+          where: {
+            NOT: {
+              candidates: {
+                some: {
+                  positionId,
+                },
+              },
+            },
+          },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            schoolId: true,
+            year: true,
+            section: true,
+          },
+          orderBy: {
+            name: "asc",
+          },
+        });
+
+        return users;
+      }),
+  }),
+
   create: protectedProcedure
     .input(
       z.object({
         name: z.string().min(1, "Candidate name is required"),
-        party: z.string().optional().nullable(),
         bio: z.string().min(1, "Bio is required"),
         positionId: z.string().min(1, "Position ID is required"),
+        userId: z.string().min(1, "User ID is required"),
       })
     )
     .mutation(async ({ input }) => {
-      const { name, bio, party, positionId } = input;
+      const { name, bio, positionId, userId } = input;
 
       const position = await prisma.position.findUnique({
         where: { id: positionId },
@@ -36,12 +74,43 @@ export const candidateRouter = router({
         });
       }
 
+      // Check if user exists
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+      });
+
+      if (!user) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "User not found",
+        });
+      }
+
+      // Check if user is already a candidate for this position
+      const existingCandidate = await prisma.candidate.findFirst({
+        where: {
+          positionId,
+          userId,
+        },
+      });
+
+      if (existingCandidate) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "User is already a candidate for this position",
+        });
+      }
+
       const candidate = await prisma.candidate.create({
         data: {
           name,
           bio,
-          party,
           positionId,
+          userId,
+        },
+        include: {
+          user: true,
+          position: true,
         },
       });
 
@@ -53,12 +122,11 @@ export const candidateRouter = router({
       z.object({
         id: z.string().min(1, "Candidate ID is required"),
         name: z.string().min(1, "Candidate name is required"),
-        party: z.string().nullable().optional(),
         bio: z.string().min(1, "Bio is required"),
       })
     )
     .mutation(async ({ input }) => {
-      const { id, name, bio, party } = input;
+      const { id, name, bio } = input;
 
       const candidate = await prisma.candidate.findUnique({
         where: { id },
@@ -91,7 +159,6 @@ export const candidateRouter = router({
         data: {
           name,
           bio,
-          party,
         },
       });
 

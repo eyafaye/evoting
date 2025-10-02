@@ -1367,8 +1367,8 @@ export const CandidateScalarFieldEnum = {
   id: 'id',
   name: 'name',
   bio: 'bio',
-  party: 'party',
   positionId: 'positionId',
+  userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

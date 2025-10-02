@@ -1,7 +1,7 @@
 import React from "react";
 import { trpc } from "@/utils/trpc";
 import { useForm } from "@tanstack/react-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import z from "zod";
@@ -18,6 +18,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 interface CreateCandidateDialogProps {
@@ -31,10 +38,21 @@ export default function CreateCandidateDialog({
   const [open, setOpen] = React.useState(false);
   const qc = useQueryClient();
   const { mutateAsync } = useMutation(trpc.candidate.create.mutationOptions());
+
+  const { data: availableUsers, isLoading: isLoadingUsers } = useQuery(
+    trpc.candidate.get.availableUsers.queryOptions(
+      { positionId },
+      {
+        enabled: open,
+      }
+    )
+  );
+
   const form = useForm({
     defaultValues: {
       name: "",
       bio: "",
+      userId: "",
     },
     onSubmit: async ({ value }) => {
       await mutateAsync(
@@ -42,7 +60,7 @@ export default function CreateCandidateDialog({
           bio: value.bio,
           name: value.name,
           positionId: positionId,
-          party: session?.user.party,
+          userId: value.userId,
         },
         {
           onSuccess: () => {
@@ -65,6 +83,7 @@ export default function CreateCandidateDialog({
           .string()
           .min(1, "Bio is required")
           .max(250, "Cannot exceed 250 characters"),
+        userId: z.string().min(1, "Please select a user"),
       }),
     },
   });
@@ -94,6 +113,45 @@ export default function CreateCandidateDialog({
           }}
           className="flex flex-col space-y-4"
         >
+          <form.Field name="userId">
+            {(field) => (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={field.name}>Select User</Label>
+                <Select
+                  value={field.state.value}
+                  onValueChange={(value) => field.handleChange(value)}
+                  disabled={
+                    form.state.isSubmitting || isPending || isLoadingUsers
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a user" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableUsers?.map((user) => (
+                      <SelectItem key={user.id} value={user.id}>
+                        <div className="flex flex-col">
+                          <span className="font-medium">{user.name}</span>
+                          <span className="text-muted-foreground text-sm">
+                            {user.email} • {user.schoolId} • Year {user.year} •{" "}
+                            {user.section}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {field.state.meta.errors.map((error, index) => (
+                  <p key={index} className="text-destructive -mt-2 text-xs">
+                    {typeof error === "object" && error !== null
+                      ? error.message
+                      : String(error)}
+                  </p>
+                ))}
+              </div>
+            )}
+          </form.Field>
+
           <form.Field name="name">
             {(field) => (
               <div className="flex flex-col gap-2">

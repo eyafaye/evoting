@@ -126,16 +126,33 @@ export default function Page({ id }: PageProps) {
                     >
                       <div className="space-y-2">
                         <h4 className="font-medium">{candidate.name}</h4>
+                        {candidate.user && (
+                          <div className="text-sm text-muted-foreground">
+                            <p><span className="font-medium">User:</span> {candidate.user.name}</p>
+                            <p><span className="font-medium">Email:</span> {candidate.user.email}</p>
+                            {candidate.user.schoolId && (
+                              <p><span className="font-medium">School ID:</span> {candidate.user.schoolId}</p>
+                            )}
+                            {candidate.user.year && (
+                              <p><span className="font-medium">Year:</span> {candidate.user.year}</p>
+                            )}
+                            {candidate.user.section && (
+                              <p><span className="font-medium">Section:</span> {candidate.user.section}</p>
+                            )}
+                          </div>
+                        )}
                         <p className="text-muted-foreground mt-1 text-sm">
                           {candidate.bio}
                         </p>
-                        <Badge
-                          variant="secondary"
-                          className="bg-primary/10 text-primary hover:bg-primary/20 font-medium"
-                        >
-                          <MapPin className="mr-1 h-3 w-3" />
-                          {candidate.party}
-                        </Badge>
+                        {candidate.party && (
+                          <Badge
+                            variant="secondary"
+                            className="bg-primary/10 text-primary hover:bg-primary/20 font-medium"
+                          >
+                            <MapPin className="mr-1 h-3 w-3" />
+                            {candidate.party}
+                          </Badge>
+                        )}
                       </div>
                       <div className="flex space-x-2">
                         <EditCandidateDialog data={candidate} />

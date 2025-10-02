@@ -136,134 +136,160 @@ export default function CreateUserDialog() {
         >
           <form.Field name="name">
             {(field) => (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor={field.name}>Full Name</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value}
-                  placeholder="Enter full name"
-                  disabled={form.state.isSubmitting}
-                  autoComplete="name"
-                  aria-invalid={field.state.meta.errors.length > 0}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                {field.state.meta.errors.map((error, index) => (
-                  <p key={index} className="text-destructive -mt-2 text-xs">
-                    {typeof error === "object" && error !== null
-                      ? error.message
-                      : String(error)}
-                  </p>
-                ))}
-              </div>
+              <form.Subscribe selector={(state) => state.isSubmitting}>
+                {(isSubmitting) => (
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={field.name}>Full Name</Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      placeholder="Enter full name"
+                      disabled={isSubmitting}
+                      aria-invalid={field.state.meta.errors.length > 0}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                    />
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Subscribe>
             )}
           </form.Field>
-
           <form.Field name="email">
             {(field) => (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor={field.name}>Email</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="email"
-                  value={field.state.value}
-                  placeholder="Enter email address"
-                  disabled={form.state.isSubmitting}
-                  autoComplete="email"
-                  aria-invalid={field.state.meta.errors.length > 0}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                {field.state.meta.errors.map((error, index) => (
-                  <p key={index} className="text-destructive -mt-2 text-xs">
-                    {typeof error === "object" && error !== null
-                      ? error.message
-                      : String(error)}
-                  </p>
-                ))}
-              </div>
+              <form.Subscribe selector={(state) => state.isSubmitting}>
+                {(isSubmitting) => (
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={field.name}>Email</Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="email"
+                      value={field.state.value}
+                      placeholder="Enter email address"
+                      disabled={isSubmitting}
+                      autoComplete="email"
+                      aria-invalid={field.state.meta.errors.length > 0}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                    />
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Subscribe>
             )}
           </form.Field>
           <form.Field name="year">
             {(field) => (
-              <div className="flex w-full flex-col gap-4">
-                <NumberInput
-                  min={1}
-                  max={4}
-                  value={field.state.value}
-                  onValueChange={(value) => field.handleChange(value ?? 1)}
-                  disabled={form.state.isSubmitting}
-                >
-                  <NumberInputScrubArea className="mb-1">
-                    <Label htmlFor={field.name}>Year Level</Label>
-                  </NumberInputScrubArea>
-                  <NumberInputGroup>
-                    <NumberInputDecrement />
-                    <NumberInputField
-                      id={field.name}
-                      name={field.name}
-                      aria-invalid={field.state.meta.errors.length > 0}
-                    />
-                    <NumberInputIncrement />
-                  </NumberInputGroup>
-                </NumberInput>
-                {field.state.meta.errors.map((error, index) => (
-                  <p key={index} className="text-destructive -mt-2 text-xs">
-                    {typeof error === "object" && error !== null
-                      ? error.message
-                      : String(error)}
-                  </p>
-                ))}
-              </div>
+              <form.Subscribe selector={(state) => state.isSubmitting}>
+                {(isSubmitting) => (
+                  <div className="flex w-full flex-col gap-4">
+                    <NumberInput
+                      min={1}
+                      max={4}
+                      value={field.state.value}
+                      onValueChange={(value) => field.handleChange(value ?? 1)}
+                      disabled={isSubmitting}
+                    >
+                      <NumberInputScrubArea className="mb-1">
+                        <Label htmlFor={field.name}>Year Level</Label>
+                      </NumberInputScrubArea>
+                      <NumberInputGroup>
+                        <NumberInputDecrement />
+                        <NumberInputField
+                          id={field.name}
+                          name={field.name}
+                          aria-invalid={field.state.meta.errors.length > 0}
+                        />
+                        <NumberInputIncrement />
+                      </NumberInputGroup>
+                    </NumberInput>
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Subscribe>
             )}
           </form.Field>
           <div className="flex w-full items-center gap-3">
             <form.Field name="schoolId">
               {(field) => (
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor={field.name}>School ID</Label>
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    type="text"
-                    value={field.state.value}
-                    placeholder="Enter id"
-                    disabled={form.state.isSubmitting}
-                    aria-invalid={field.state.meta.errors.length > 0}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                  {field.state.meta.errors.map((error, index) => (
-                    <p key={index} className="text-destructive -mt-2 text-xs">
-                      {typeof error === "object" && error !== null
-                        ? error.message
-                        : String(error)}
-                    </p>
-                  ))}
-                </div>
+                <form.Subscribe selector={(state) => state.isSubmitting}>
+                  {(isSubmitting) => (
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor={field.name}>School ID</Label>
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        type="text"
+                        value={field.state.value}
+                        placeholder="Enter id"
+
+                        disabled={isSubmitting}
+                        aria-invalid={field.state.meta.errors.length > 0}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                      />
+                      {field.state.meta.errors.map((error, index) => (
+                        <p
+                          key={index}
+                          className="text-destructive -mt-2 text-xs"
+                        >
+                          {typeof error === "object" && error !== null
+                            ? error.message
+                            : String(error)}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </form.Subscribe>
               )}
             </form.Field>
             <form.Field name="section">
               {(field) => (
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor={field.name}>Section</Label>
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    type="text"
-                    value={field.state.value}
-                    placeholder="Enter section"
-                    disabled={form.state.isSubmitting}
-                    aria-invalid={field.state.meta.errors.length > 0}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                  {field.state.meta.errors.map((error, index) => (
-                    <p key={index} className="text-destructive -mt-2 text-xs">
-                      {typeof error === "object" && error !== null
-                        ? error.message
-                        : String(error)}
-                    </p>
-                  ))}
-                </div>
+                <form.Subscribe selector={(state) => state.isSubmitting}>
+                  {(isSubmitting) => (
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor={field.name}>Section</Label>
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        type="text"
+                        value={field.state.value}
+                        placeholder="Enter section"
+
+                        disabled={isSubmitting}
+                        aria-invalid={field.state.meta.errors.length > 0}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                      />
+                      {field.state.meta.errors.map((error, index) => (
+                        <p
+                          key={index}
+                          className="text-destructive -mt-2 text-xs"
+                        >
+                          {typeof error === "object" && error !== null
+                            ? error.message
+                            : String(error)}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </form.Subscribe>
               )}
             </form.Field>
           </div>
@@ -304,53 +330,61 @@ export default function CreateUserDialog() {
           </div> */}
           <form.Field name="password">
             {(field) => (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor={field.name}>Password</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="password"
-                  value={field.state.value}
-                  placeholder="Enter password"
-                  disabled={form.state.isSubmitting}
-                  autoComplete="new-password"
-                  aria-invalid={field.state.meta.errors.length > 0}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                {field.state.meta.errors.map((error, index) => (
-                  <p key={index} className="text-destructive -mt-2 text-xs">
-                    {typeof error === "object" && error !== null
-                      ? error.message
-                      : String(error)}
-                  </p>
-                ))}
-              </div>
+              <form.Subscribe selector={(state) => state.isSubmitting}>
+                {(isSubmitting) => (
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={field.name}>Password</Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="password"
+                      value={field.state.value}
+                      placeholder="Enter password"
+                      disabled={isSubmitting}
+                      autoComplete="new-password"
+                      aria-invalid={field.state.meta.errors.length > 0}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                    />
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Subscribe>
             )}
           </form.Field>
 
           <form.Field name="confirmPassword">
             {(field) => (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor={field.name}>Confirm Password</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="password"
-                  value={field.state.value}
-                  placeholder="Confirm password"
-                  disabled={!form.state.canSubmit || form.state.isSubmitting}
-                  autoComplete="new-password"
-                  aria-invalid={field.state.meta.errors.length > 0}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                {field.state.meta.errors.map((error, index) => (
-                  <p key={index} className="text-destructive -mt-2 text-xs">
-                    {typeof error === "object" && error !== null
-                      ? error.message
-                      : String(error)}
-                  </p>
-                ))}
-              </div>
+              <form.Subscribe selector={(state) => state.isSubmitting}>
+                {(isSubmitting) => (
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={field.name}>Confirm Password</Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="password"
+                      value={field.state.value}
+                      placeholder="Confirm password"
+                      disabled={isSubmitting}
+                      autoComplete="new-password"
+                      aria-invalid={field.state.meta.errors.length > 0}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                    />
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Subscribe>
             )}
           </form.Field>
 
@@ -359,7 +393,7 @@ export default function CreateUserDialog() {
               <Button
                 variant="outline"
                 className="mt-2 ml-auto"
-                disabled={!state.canSubmit || state.isSubmitting}
+                disabled={form.state.isSubmitting}
               >
                 {state.isSubmitting && <Loader2 className="animate-spin" />}
                 Create User

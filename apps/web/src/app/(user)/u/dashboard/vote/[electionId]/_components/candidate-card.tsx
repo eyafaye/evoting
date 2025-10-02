@@ -11,6 +11,7 @@ import type {
 
 type CandidateWithStringDates = Omit<Candidate, "createdAt" | "updatedAt"> & {
   position: Position;
+  user: User;
   createdAt: string;
   updatedAt: string;
 };
@@ -57,38 +58,21 @@ export function CandidateCard({ candidate, isSelected = false, disabled = false 
                     {candidate.bio}
                   </p>
                 </div>
-                {/* <div className="text-sm text-gray-700">
-                    <p>
-                      <span className="font-medium">Year:</span>{" "}
-                      {candidate.year}
-                    </p>
-                    <p>
-                      <span className="font-medium">
-                        Major:
-                      </span>{" "}
-                      {candidate.major}
-                    </p>
-                    {candidate.gpa && (
-                      <p>
-                        <span className="font-medium">
-                          GPA:
-                        </span>{" "}
-                        {candidate.gpa}
-                      </p>
+                {candidate.user && (
+                  <div className="text-sm text-gray-700 mt-2">
+                    <p><span className="font-medium">Student Info:</span></p>
+                    <p>Email: {candidate.user.email}</p>
+                    {candidate.user.schoolId && (
+                      <p>School ID: {candidate.user.schoolId}</p>
+                    )}
+                    {candidate.user.year && (
+                      <p>Year: {candidate.user.year}</p>
+                    )}
+                    {candidate.user.section && (
+                      <p>Section: {candidate.user.section}</p>
                     )}
                   </div>
-                  <div className="text-sm text-gray-700">
-                    <p className="font-medium">Platform:</p>
-                    <p className="mt-1">{candidate.platform}</p>
-                  </div>
-                  {candidate.experience.length > 0 && (
-                    <div className="text-sm text-gray-700">
-                      <p className="font-medium">Experience:</p>
-                      <p className="mt-1">
-                        {candidate.experience.join(", ")}
-                      </p>
-                    </div>
-                  )} */}
+                )}
               </div>
             </Label>
           </div>

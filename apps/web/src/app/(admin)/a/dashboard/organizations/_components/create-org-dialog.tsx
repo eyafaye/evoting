@@ -83,65 +83,80 @@ export default function CreateOrgDialog() {
         >
           <form.Field name="name">
             {(field) => (
-              <div className="space-y-2">
-                <Label htmlFor={field.name}>Organization name</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  placeholder="e.g., Student Government Organization 2024"
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  disabled={form.state.isSubmitting}
-                />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-destructive">
-                    {error?.message}
-                  </p>
-                ))}
-              </div>
+              <form.Subscribe selector={(state) => state.isSubmitting}>
+                {(isSubmitting) => (
+                  <div className="space-y-2">
+                    <Label htmlFor={field.name}>Organization name</Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      placeholder="e.g., Student Government Organization 2024"
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      disabled={isSubmitting}
+                    />
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Subscribe>
             )}
           </form.Field>
           <form.Field name="shortName">
             {(field) => (
-              <div className="space-y-2">
-                <Label htmlFor={field.name}>Organization short name</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  placeholder="e.g., SG"
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  disabled={form.state.isSubmitting}
-                />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-destructive">
-                    {error?.message}
-                  </p>
-                ))}
-              </div>
+              <form.Subscribe selector={(state) => state.isSubmitting}>
+                {(isSubmitting) => (
+                  <div className="space-y-2">
+                    <Label htmlFor={field.name}>Organization short name</Label>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      placeholder="e.g., SG"
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      disabled={isSubmitting}
+                    />
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Subscribe>
             )}
           </form.Field>
           <form.Field name="description">
             {(field) => (
-              <div className="space-y-2">
-                <Label htmlFor={field.name}>Description</Label>
-                <Textarea
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  placeholder="Brief description of the organization"
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  disabled={form.state.isSubmitting}
-                />
-                {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-destructive text-sm">
-                    {error?.message}
-                  </p>
-                ))}
-              </div>
+              <form.Subscribe selector={(state) => state.isSubmitting}>
+                {(isSubmitting) => (
+                  <div className="space-y-2">
+                    <Label htmlFor={field.name}>Description</Label>
+                    <Textarea
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      placeholder="Brief description of the organization"
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      disabled={isSubmitting}
+                    />
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </form.Subscribe>
             )}
           </form.Field>
           <div className="flex justify-end space-x-2">
@@ -150,7 +165,7 @@ export default function CreateOrgDialog() {
                 <Button
                   type="submit"
                   variant="outline"
-                  disabled={!state.canSubmit || state.isSubmitting}
+                  disabled={state.isSubmitting}
                 >
                   Create Organization
                 </Button>

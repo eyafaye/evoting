@@ -11,7 +11,11 @@ export const electionRouter = router({
         include: {
           positions: {
             include: {
-              candidates: true,
+              candidates: {
+                include: {
+                  user: true,
+                },
+              },
             },
           },
         },
@@ -45,6 +49,7 @@ export const electionRouter = router({
                   },
                   include: {
                     position: true,
+                    user: true,
                   },
                 },
               },
@@ -67,7 +72,11 @@ export const electionRouter = router({
             include: {
               positions: {
                 include: {
-                  candidates: true,
+                  candidates: {
+                include: {
+                  user: true,
+                },
+              },
                 },
               },
               vote: {

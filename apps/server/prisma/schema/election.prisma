@@ -34,10 +34,12 @@ model Candidate {
   id    String  @id @default(cuid()) @map("_id")
   name  String
   bio   String
-  party String?
 
   position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
   positionId String
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
