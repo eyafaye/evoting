@@ -1,23 +1,19 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import { trpc } from "@/utils/trpc";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
   Calendar,
-  Edit,
+  ChevronRight,
   Loader2,
-  Pause,
-  Play,
   Settings,
-  Trash2,
   Users,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -27,22 +23,14 @@ import {
 } from "@/components/ui/card";
 import Loader from "@/components/loader";
 
-import { CreateElectionDialog } from "./_components/create-election-dialog";
-import { UpdateElectionDialog } from "./_components/update-election-form";
 import { getStatusColor } from "./_lib";
 
 export default function ElectionsPage() {
+  const router = useRouter();
   const qc = useQueryClient();
   const { data, isLoading, isError } = useQuery(
     trpc.election.get.all.queryOptions()
   );
-
-  const { mutateAsync, isPending } = useMutation(
-    trpc.election.update.mutationOptions()
-  );
-
-  const { mutateAsync: mutateAsyncDelete, isPending: isPendingDelete } =
-    useMutation(trpc.election.delete.id.mutationOptions());
 
   if (isLoading) {
     return (
@@ -60,35 +48,41 @@ export default function ElectionsPage() {
     );
   }
 
+  const handleElectionClick = (electionId: string) => {
+    router.push(`/a/dashboard/elections/${electionId}`);
+  };
+
   return (
     <div className="container w-full space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">
-            Election Management
+            Upcoming and Active Elections
           </h2>
           <p className="text-gray-600">
-            Create and manage university elections
+            Currently upcoming and active elections
           </p>
         </div>
-        <CreateElectionDialog />
       </div>
       <div className="grid gap-6">
         {data.map((election) => (
-          <Card key={election.id}>
+          <Card
+            key={election.id}
+            className="cursor-pointer"
+            onClick={() => handleElectionClick(election.id)}
+          >
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="space-y-2">
                   <CardTitle className="text-xl">{election.title}</CardTitle>
                   <CardDescription>{election.description}</CardDescription>
                 </div>
-                <Badge
-                  className={getStatusColor(election.status)}
-                  variant="outline"
-                >
-                  {election.status.charAt(0).toUpperCase() +
-                    election.status.slice(1)}
-                </Badge>
+                <div className="flex items-center space-x-2">
+                  <Badge className={getStatusColor(election.status)}>
+                    {election.status}
+                  </Badge>
+                  <ChevronRight className="h-5 w-5 text-gray-400" />
+                </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -113,116 +107,22 @@ export default function ElectionsPage() {
                   {/* <span>{election.candidates} candidates</span> */}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {election.positions.map((position) => (
-                  <Badge
-                    key={position.id}
-                    variant="secondary"
-                    className="text-xs"
-                  >
-                    {position.name}
-                  </Badge>
-                ))}
-              </div>
-              <div className="flex items-center justify-between border-t pt-2">
-                <div className="flex space-x-2">
-                  {election.status === "UPCOMING" && (
-                    <Button
-                      size="sm"
-                      disabled={isPending}
-                      onClick={async () => {
-                        await mutateAsync(
-                          {
-                            id: election.id,
-                            status: "ACTIVE",
-                          },
-                          {
-                            onSuccess: () => {
-                              qc.invalidateQueries({
-                                queryKey: trpc.election.get.all.queryKey(),
-                              });
-                              toast.success("Election updated successfully");
-                            },
-                            onError: (error) => {
-                              console.error(error);
-                              toast.error(error.message);
-                            },
-                          }
-                        );
-                      }}
-                      className="bg-green-600 hover:bg-green-700"
-                    >
-                      <Play />
-                      Start
-                    </Button>
-                  )}
-                  {election.status === "ACTIVE" && (
-                    <Button
-                      size="sm"
+
+              <div className="mt-4">
+                <h4 className="mb-2 text-sm font-medium text-gray-900">
+                  Positions:
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {election.positions.map((position) => (
+                    <Badge
+                      key={position.id}
                       variant="outline"
-                      disabled={isPending}
-                      onClick={async () => {
-                        await mutateAsync(
-                          {
-                            id: election.id,
-                            status: "COMPLETED",
-                          },
-                          {
-                            onSuccess: () => {
-                              qc.invalidateQueries({
-                                queryKey: trpc.election.get.all.queryKey(),
-                              });
-                              toast.success("Election updated successfully");
-                            },
-                            onError: (error) => {
-                              console.error(error);
-                              toast.error(error.message);
-                            },
-                          }
-                        );
-                      }}
+                      className="text-xs"
                     >
-                      <Pause />
-                      End
-                    </Button>
-                  )}
-                  {election.status !== "COMPLETED" && (
-                    <UpdateElectionDialog
-                      election={election}
-                      disabled={election.status === "ACTIVE"}
-                    />
-                  )}
+                      {position.name} ({position.candidates.length} candidates)
+                    </Badge>
+                  ))}
                 </div>
-                {election.status === "ACTIVE" && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={isPendingDelete}
-                    onClick={async () => {
-                      await mutateAsyncDelete(
-                        {
-                          id: election.id,
-                        },
-                        {
-                          onSuccess: () => {
-                            qc.invalidateQueries({
-                              queryKey: trpc.election.get.all.queryKey(),
-                            });
-                            toast.success("Election deleted successfully");
-                          },
-                          onError: (error) => {
-                            console.error(error);
-                            toast.error(error.message);
-                          },
-                        }
-                      );
-                    }}
-                    className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                  >
-                    <Trash2 />
-                    Delete
-                  </Button>
-                )}
               </div>
             </CardContent>
           </Card>

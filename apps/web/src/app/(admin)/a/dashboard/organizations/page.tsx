@@ -58,7 +58,7 @@ export default function OrganizationsPage() {
       </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {data.map((organization) => (
-          <Card key={organization.id}>
+          <Card key={organization.id} className="justify-between">
             <CardHeader>
               <CardTitle className="text-xl">
                 {organization.name}{" "}

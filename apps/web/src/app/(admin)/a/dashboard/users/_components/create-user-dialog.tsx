@@ -24,29 +24,26 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
-import type { Roles } from "../_lib";
+  NumberInput,
+  NumberInputDecrement,
+  NumberInputField,
+  NumberInputGroup,
+  NumberInputIncrement,
+  NumberInputScrubArea,
+} from "@/components/ui/number-input";
 
 export default function CreateUserDialog() {
   const router = useRouter();
   const qc = useQueryClient();
   const [open, setOpen] = React.useState(false);
-  const [partyDialogOpen, setPartyDialogOpen] = React.useState(false);
 
   const form = useForm({
     defaultValues: {
       name: "",
       email: "",
-      role: "user" as Roles,
-      partyName: "",
+      schoolId: "",
+      section: "",
+      year: 1,
       password: "",
       confirmPassword: "",
     },
@@ -56,9 +53,11 @@ export default function CreateUserDialog() {
           email: value.email,
           password: value.password,
           name: value.name,
-          role: value.role,
           data: {
-            party: value.partyName,
+            // party: value.partyName,
+            year: value.year,
+            schoolId: value.schoolId,
+            section: value.section,
           },
         },
         {
@@ -82,14 +81,18 @@ export default function CreateUserDialog() {
         .object({
           name: z.string().min(1, "Name is required"),
           email: z.email("Please enter a valid email address"),
-          role: z.enum(["admin", "org", "user"]),
-          partyName: z.string(),
           password: z
             .string({ error: "Password is required" })
             .min(8, "Password must be at least 8 characters"),
           confirmPassword: z.string({
             error: "Please confirm your password",
           }),
+          schoolId: z.string().min(1, "School ID is required"),
+          section: z.string().min(1, "Section is required"),
+          year: z
+            .number({ error: "Year must be a number" })
+            .int("Year must be an integer")
+            .min(1, "Year is required"),
         })
         .refine((data) => data.password === data.confirmPassword, {
           message: "Passwords don't match",
@@ -181,7 +184,90 @@ export default function CreateUserDialog() {
               </div>
             )}
           </form.Field>
-          <div>
+          <form.Field name="year">
+            {(field) => (
+              <div className="flex w-full flex-col gap-4">
+                <NumberInput
+                  min={1}
+                  max={4}
+                  value={field.state.value}
+                  onValueChange={(value) => field.handleChange(value ?? 1)}
+                  disabled={form.state.isSubmitting}
+                >
+                  <NumberInputScrubArea className="mb-1">
+                    <Label htmlFor={field.name}>Year Level</Label>
+                  </NumberInputScrubArea>
+                  <NumberInputGroup>
+                    <NumberInputDecrement />
+                    <NumberInputField
+                      id={field.name}
+                      name={field.name}
+                      aria-invalid={field.state.meta.errors.length > 0}
+                    />
+                    <NumberInputIncrement />
+                  </NumberInputGroup>
+                </NumberInput>
+                {field.state.meta.errors.map((error, index) => (
+                  <p key={index} className="text-destructive -mt-2 text-xs">
+                    {typeof error === "object" && error !== null
+                      ? error.message
+                      : String(error)}
+                  </p>
+                ))}
+              </div>
+            )}
+          </form.Field>
+          <div className="flex w-full items-center gap-3">
+            <form.Field name="schoolId">
+              {(field) => (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={field.name}>School ID</Label>
+                  <Input
+                    id={field.name}
+                    name={field.name}
+                    type="text"
+                    value={field.state.value}
+                    placeholder="Enter id"
+                    disabled={form.state.isSubmitting}
+                    aria-invalid={field.state.meta.errors.length > 0}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                  {field.state.meta.errors.map((error, index) => (
+                    <p key={index} className="text-destructive -mt-2 text-xs">
+                      {typeof error === "object" && error !== null
+                        ? error.message
+                        : String(error)}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </form.Field>
+            <form.Field name="section">
+              {(field) => (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={field.name}>Section</Label>
+                  <Input
+                    id={field.name}
+                    name={field.name}
+                    type="text"
+                    value={field.state.value}
+                    placeholder="Enter section"
+                    disabled={form.state.isSubmitting}
+                    aria-invalid={field.state.meta.errors.length > 0}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                  {field.state.meta.errors.map((error, index) => (
+                    <p key={index} className="text-destructive -mt-2 text-xs">
+                      {typeof error === "object" && error !== null
+                        ? error.message
+                        : String(error)}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </form.Field>
+          </div>
+          {/* <div>
             <form.Field name="role">
               {(field) => (
                 <div className="space-y-2">
@@ -190,23 +276,15 @@ export default function CreateUserDialog() {
                     value={field.state.value}
                     onValueChange={(val) => {
                       field.handleChange(val as Roles);
-                      if (val === "org") {
-                        setPartyDialogOpen(true);
-                      } else {
-                        form.setFieldValue("partyName", "");
-                      }
                     }}
-                    disabled={
-                      form.state.isSubmitting ||
-                      form.state.values.partyName !== ""
-                    }
+                    disabled={form.state.isSubmitting}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select status" />
+                      <SelectValue placeholder="Select role" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        <SelectLabel>Status</SelectLabel>
+                        <SelectLabel>Role</SelectLabel>
                         <SelectItem value="user">User</SelectItem>
                         <SelectItem value="org">Organization</SelectItem>
                       </SelectGroup>
@@ -223,67 +301,7 @@ export default function CreateUserDialog() {
                 </div>
               )}
             </form.Field>
-            {form.state.values.partyName && (
-              <div className="mt-4 space-y-2">
-                <Label>Party Name</Label>
-                <div className="flex items-center justify-between rounded-md border px-3 py-2">
-                  <span>{form.state.values.partyName}</span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={form.state.isSubmitting}
-                    onClick={() => setPartyDialogOpen(true)}
-                  >
-                    Edit Party Name
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-          <Dialog
-            open={partyDialogOpen}
-            onOpenChange={(isOpen) => {
-              setPartyDialogOpen(isOpen);
-              if (!isOpen && !form.state.values.partyName) {
-                form.setFieldValue("role", "user");
-              }
-            }}
-          >
-            <DialogContent className="w-[420px]">
-              <DialogHeader>
-                <DialogTitle>Organization Details</DialogTitle>
-                <DialogDescription>
-                  Please enter the party/organization name.
-                </DialogDescription>
-              </DialogHeader>
-              <form.Field name="partyName">
-                {(field) => (
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor={field.name}>Party Name</Label>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      value={field.state.value}
-                      placeholder="Enter party name"
-                      disabled={form.state.isSubmitting}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                    />
-                    {field.state.meta.errors.map((error, index) => (
-                      <p key={index} className="text-destructive -mt-2 text-xs">
-                        {typeof error === "object" && error !== null
-                          ? error.message
-                          : String(error)}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </form.Field>
-              <DialogFooter>
-                <DialogClose render={<Button>Done</Button>} />
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+          </div> */}
           <form.Field name="password">
             {(field) => (
               <div className="flex flex-col gap-2">

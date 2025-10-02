@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EllipsisVertical, Loader2, Trash, User } from "lucide-react";
 import { toast } from "sonner";
 
+import { OrganizationRole } from "@/lib/enums";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,8 +29,26 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-import type { Organization } from "../../../../../../../../server/prisma/generated/client";
+import {
+  type Organization,
+  type OrganizationMember,
+} from "../../../../../../../../server/prisma/generated/client";
+
+type OrganizationsWithDates = Omit<Organization, "createdAt" | "updatedAt"> & {
+  createdAt: string;
+  updatedAt: string;
+  members: Array<Omit<OrganizationMember, "joinedAt"> & { joinedAt: string }>;
+};
 
 interface OrganizationsDialogProps {
   userId: string;
@@ -44,7 +63,6 @@ export default function OrganizationsDialog({
   onOpenChange,
   menuTriggerRef,
 }: OrganizationsDialogProps) {
-  const qc = useQueryClient();
   const [openOrgsDialog, setOpenOrgsDialog] = React.useState(false);
 
   const {
@@ -62,9 +80,6 @@ export default function OrganizationsDialog({
         enabled: open,
       }
     )
-  );
-  const { mutateAsync, isPending } = useMutation(
-    trpc.organization.members.remove.mutationOptions()
   );
 
   return (
@@ -113,107 +128,13 @@ export default function OrganizationsDialog({
           ) : (
             <ScrollArea className="max-h-80">
               <div className="flex flex-col gap-2">
-                {data.map((organization) => {
-                  const [openOrgActions, setOpenOrgActions] =
-                    React.useState(false);
-                    
-                  const membership = organization.members?.[0];
-                  const roleLabel = membership?.role
-                    ? membership.role.charAt(0) +
-                      membership.role.slice(1).toLowerCase()
-                    : undefined;
-                  const joinedAtLabel = membership?.joinedAt
-                    ? new Date(
-                        membership.joinedAt as unknown as string
-                      ).toLocaleDateString()
-                    : undefined;
-                  return (
-                    <div key={organization.id} className="flex items-center">
-                      <div>
-                        {roleLabel && (
-                          <Badge className="mb-1">{roleLabel}</Badge>
-                        )}
-                        <h3 className="text-lg font-medium">
-                          {organization.name}{" "}
-                          <span className="text-muted-foreground">
-                            ({organization.shortName})
-                          </span>
-                        </h3>
-                        <p className="text-muted-foreground text-sm">
-                          {organization.description}
-                        </p>
-                        {joinedAtLabel && (
-                          <p className="text-muted-foreground mt-1 text-xs">
-                            Joined {joinedAtLabel}
-                          </p>
-                        )}
-                      </div>
-                      <DropdownMenu
-                        open={openOrgActions}
-                        onOpenChange={setOpenOrgActions}
-                      >
-                        <DropdownMenuTrigger
-                          render={
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              className="ml-auto"
-                            >
-                              <EllipsisVertical />
-                            </Button>
-                          }
-                        />
-                        <DropdownMenuContent>
-                          <DropdownMenuItem>
-                            <User />
-                            Role
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            closeOnClick={false}
-                            variant="destructive"
-                            disabled={isPending}
-                            onClick={async () => {
-                              await mutateAsync(
-                                {
-                                  organizationId: organization.id,
-                                  userId: userId,
-                                },
-                                {
-                                  onSuccess: () => {
-                                    qc.invalidateQueries({
-                                      queryKey:
-                                        trpc.organization.get.byUser.queryKey({
-                                          userId,
-                                        }),
-                                    });
-                                    qc.invalidateQueries({
-                                      queryKey:
-                                        trpc.organization.get.all.queryKey(),
-                                    });
-                                    setOpenOrgActions(false);
-                                    toast.success("Removed from organization");
-                                  },
-                                  onError: (error) => {
-                                    console.error(error);
-                                    toast.error(error.message);
-                                  },
-                                }
-                              );
-                            }}
-                          >
-                            {isPending ? (
-                              <Loader2 className="animate-spin" />
-                            ) : (
-                              <Trash />
-                            )}
-                            Remove
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  );
-                })}
+                {data.map((organization) => (
+                  <OrgItemCard
+                    key={organization.id}
+                    data={organization}
+                    userId={userId}
+                  />
+                ))}
               </div>
             </ScrollArea>
           )}
@@ -224,12 +145,7 @@ export default function OrganizationsDialog({
 }
 
 interface NestedDialogProps extends React.ComponentProps<typeof DialogContent> {
-  data:
-    | (Omit<Organization, "createdAt" | "updatedAt"> & {
-        createdAt: string;
-        updatedAt: string;
-      })[]
-    | undefined;
+  data: OrganizationsWithDates[] | undefined;
   isLoading: boolean;
   isError: boolean;
   open: boolean;
@@ -371,8 +287,171 @@ function AddOrgButton({
         );
       }}
     >
-      {isPending && <Loader2 className="animate-spin" />}
-      Add
+      {isPending ? <Loader2 className="animate-spin" /> : "Add"}
     </Button>
+  );
+}
+
+interface OrgItemCardProps {
+  userId: string;
+  data: OrganizationsWithDates;
+}
+
+function OrgItemCard({ data, userId }: OrgItemCardProps) {
+  const qc = useQueryClient();
+  const [open, setOpen] = React.useState(false);
+  const menuTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const [openOrgActions, setOpenOrgActions] = React.useState(false);
+
+  const membership = data.members?.[0];
+  const roleLabel = membership?.role
+    ? membership.role.charAt(0) + membership.role.slice(1).toLowerCase()
+    : undefined;
+  const joinedAtLabel = membership?.joinedAt
+    ? new Date(membership.joinedAt as unknown as string).toLocaleDateString()
+    : undefined;
+
+  const [role, setRole] = React.useState<OrganizationRole>(membership.role);
+
+  const { mutateAsync: mutateAsyncRemove, isPending: isPendingRemoval } =
+    useMutation(trpc.organization.members.remove.mutationOptions());
+
+  const { mutateAsync, isPending } = useMutation(
+    trpc.organization.members.updateRole.mutationOptions()
+  );
+
+  return (
+    <div className="flex items-center">
+      <div>
+        {roleLabel && <Badge className="mb-1">{roleLabel}</Badge>}
+        <h3 className="text-lg font-medium">
+          {data.name}{" "}
+          <span className="text-muted-foreground">({data.shortName})</span>
+        </h3>
+        <p className="text-muted-foreground text-sm">{data.description}</p>
+        {joinedAtLabel && (
+          <p className="text-muted-foreground mt-1 text-xs">
+            Joined {joinedAtLabel}
+          </p>
+        )}
+      </div>
+      <DropdownMenu open={openOrgActions} onOpenChange={setOpenOrgActions}>
+        <DropdownMenuTrigger
+          render={
+            <Button size="icon" variant="ghost" className="ml-auto">
+              <EllipsisVertical />
+            </Button>
+          }
+        />
+        <DropdownMenuContent>
+          <DropdownMenuItem onClick={() => setOpen(true)}>
+            <User />
+            Role
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            closeOnClick={false}
+            variant="destructive"
+            disabled={isPendingRemoval}
+            onClick={async () => {
+              await mutateAsyncRemove(
+                {
+                  organizationId: data.id,
+                  userId: userId,
+                },
+                {
+                  onSuccess: () => {
+                    qc.invalidateQueries({
+                      queryKey: trpc.organization.get.byUser.queryKey({
+                        userId,
+                      }),
+                    });
+                    qc.invalidateQueries({
+                      queryKey: trpc.organization.get.all.queryKey(),
+                    });
+                    setOpenOrgActions(false);
+                    toast.success("Removed from organization");
+                  },
+                  onError: (error) => {
+                    console.error(error);
+                    toast.error(error.message);
+                  },
+                }
+              );
+            }}
+          >
+            {isPendingRemoval ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <Trash />
+            )}
+            Remove
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent finalFocus={menuTriggerRef} className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Change role</DialogTitle>
+          </DialogHeader>
+          <div>
+            <Select
+              value={role}
+              onValueChange={(value: OrganizationRole) => setRole(value)}
+              disabled={isPending}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select role" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectLabel>Role</SelectLabel>
+                  <SelectItem value={OrganizationRole.ADMIN}>Admin</SelectItem>
+                  <SelectItem value={OrganizationRole.MEMBER}>
+                    Member
+                  </SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button
+              disabled={isPending}
+              onClick={async () => {
+                await mutateAsync(
+                  {
+                    organizationId: data.id,
+                    userId: userId,
+                    role: role,
+                  },
+                  {
+                    onSuccess: () => {
+                      qc.invalidateQueries({
+                        queryKey: trpc.organization.get.byUser.queryKey({
+                          userId,
+                        }),
+                      });
+                      qc.invalidateQueries({
+                        queryKey: trpc.organization.get.all.queryKey(),
+                      });
+                      setOpen(false);
+                      toast.success("Role updated succcesfully");
+                    },
+                    onError: (error) => {
+                      console.error(error);
+                      toast.error(error.message);
+                    },
+                  }
+                );
+              }}
+            >
+              {isPending && <Loader2 className="animate-spin" />}
+              Confirm
+            </Button>
+            <DialogClose render={<Button variant="outline">Close</Button>} />
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

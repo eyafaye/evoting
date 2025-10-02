@@ -382,26 +382,54 @@ export const organizationRouter = router({
             });
           }
 
-          return await prisma.organizationMember.update({
-            where: {
-              organizationId_userId: {
-                organizationId: input.organizationId,
-                userId: input.userId,
-              },
-            },
-            data: {
-              role: input.role,
-            },
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  name: true,
-                  email: true,
-                  image: true,
+          // Use a transaction to update both organization member role and user role
+          return await prisma.$transaction(async (tx) => {
+            // Update the organization member role
+            const updatedMember = await tx.organizationMember.update({
+              where: {
+                organizationId_userId: {
+                  organizationId: input.organizationId,
+                  userId: input.userId,
                 },
               },
-            },
+              data: {
+                role: input.role,
+              },
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    image: true,
+                    role: true,
+                  },
+                },
+              },
+            });
+
+            // Update the user's role based on the organization role
+            if (input.role === OrganizationRole.ADMIN) {
+              await tx.user.update({
+                where: {
+                  id: input.userId,
+                },
+                data: {
+                  role: "org",
+                },
+              });
+            } else if (input.role === OrganizationRole.MEMBER) {
+              await tx.user.update({
+                where: {
+                  id: input.userId,
+                },
+                data: {
+                  role: "user",
+                },
+              });
+            }
+
+            return updatedMember;
           });
         } catch (err) {
           if (err instanceof TRPCError) {

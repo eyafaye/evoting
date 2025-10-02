@@ -1,0 +1,16 @@
+export const OrganizationRole = {
+  ADMIN: "ADMIN",
+  MEMBER: "MEMBER",
+} as const;
+
+export type OrganizationRole =
+  (typeof OrganizationRole)[keyof typeof OrganizationRole];
+
+export const ElectionStatus = {
+  ACTIVE: "ACTIVE",
+  COMPLETED: "COMPLETED",
+  UPCOMING: "UPCOMING",
+} as const;
+
+export type ElectionStatus =
+  (typeof ElectionStatus)[keyof typeof ElectionStatus];

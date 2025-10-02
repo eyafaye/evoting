@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 import {
@@ -34,33 +35,31 @@ export default function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline">{session.user.name}</Button>}
+        render={
+          <Button variant="default">
+            {session.user.name}
+            <ChevronDown />
+          </Button>
+        }
       />
       <DropdownMenuContent>
         <DropdownMenuGroup>
-          <DropdownMenuGroupLabel>My Account</DropdownMenuGroupLabel>
+          <DropdownMenuGroupLabel>{session.user.email}</DropdownMenuGroupLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>{session.user.email}</DropdownMenuItem>
           <DropdownMenuItem
-            nativeButton
-            render={
-              <Button
-                variant="destructive"
-                className="w-full"
-                onClick={() => {
-                  authClient.signOut({
-                    fetchOptions: {
-                      onSuccess: () => {
-                        router.push("/");
-                      },
-                    },
-                  });
-                }}
-              >
-                Sign Out
-              </Button>
-            }
-          />
+            variant="destructive"
+            onClick={() => {
+              authClient.signOut({
+                fetchOptions: {
+                  onSuccess: () => {
+                    router.push("/");
+                  },
+                },
+              });
+            }}
+          >
+            Sign Out
+          </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

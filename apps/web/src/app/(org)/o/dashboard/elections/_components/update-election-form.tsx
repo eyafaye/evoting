@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDownIcon, Edit, Loader2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
+import { ElectionStatus } from "@/lib/enums";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -51,7 +52,6 @@ import type {
   Election,
   Position,
 } from "../../../../../../../../server/prisma/generated/client";
-import { ElectionStatus } from "../../../../../../../../server/prisma/generated/enums";
 
 interface UpdateElectionDialogProps {
   election: Omit<

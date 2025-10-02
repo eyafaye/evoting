@@ -16,21 +16,25 @@ export const userRouter = router({
   update: protectedProcedure
     .input(
       z.object({
-        id: z.string().min(1),
-        name: z.string().min(1),
-        email: z.email().min(1),
+        id: z.string().min(1, { message: "User ID is required" }),
+        name: z.string().min(1, { message: "Name is required" }),
+        email: z
+          .email({ message: "Invalid email address" })
+          .min(1, { message: "Email is required" }),
+        schoolId: z.string().min(1, { message: "School ID is required" }),
+        section: z.string().min(1, { message: "Section is required" }),
+        year: z.number().min(1, { message: "Year is required" }),
       })
     )
     .mutation(async ({ input }) => {
-      const { id, name, email } = input;
+      const { id, ...rest } = input;
       try {
         const user = await prisma.user.update({
           where: {
             id: id,
           },
           data: {
-            name,
-            email,
+            ...rest,
           },
         });
         return user;

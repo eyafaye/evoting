@@ -11,14 +11,17 @@ model User {
   votes         Vote[]
 
   role       String?
-  party      String?
   banned     Boolean?  @default(false)
   banReason  String?
   banExpires DateTime?
 
+  schoolId String?
+  year     Int?
+  section  String?
+
   organizationMemberships OrganizationMember[]
 
-  @@unique([email])
+  @@unique([email, schoolId])
   @@map("user")
 }
 

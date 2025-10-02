@@ -47,7 +47,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 import { CandidateSchema } from "../_lib";
-import { ElectionStatus } from "../../../../../../../../server/prisma/generated/enums";
+import { ElectionStatus } from "@/lib/enums";
 
 export function CreateElectionDialog() {
   const qc = useQueryClient();

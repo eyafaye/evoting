@@ -21,6 +21,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  NumberInput,
+  NumberInputDecrement,
+  NumberInputField,
+  NumberInputGroup,
+  NumberInputIncrement,
+  NumberInputScrubArea,
+} from "@/components/ui/number-input";
 
 import type { User } from "../../../../../../../../server/prisma/generated/client";
 
@@ -44,6 +52,9 @@ export function UpdateUserDialog({
     defaultValues: {
       name: user.name,
       email: user.email,
+      schoolId: user.schoolId ?? "",
+      section: user.section ?? "",
+      year: user.year ?? 1,
     },
     onSubmit: async ({ value }) => {
       await mutateAsync(
@@ -70,6 +81,12 @@ export function UpdateUserDialog({
       onSubmit: z.object({
         name: z.string().min(1, "Name is required"),
         email: z.email("Please enter a valid email address"),
+        schoolId: z.string().min(1, "School ID is required"),
+        section: z.string().min(1, "Section is required"),
+        year: z
+          .number({ error: "Year must be a number" })
+          .int("Year must be an integer")
+          .min(1, "Year is required"),
       }),
     },
   });
@@ -140,6 +157,89 @@ export function UpdateUserDialog({
               </div>
             )}
           </form.Field>
+          <form.Field name="year">
+            {(field) => (
+              <div className="flex w-full flex-col gap-4">
+                <NumberInput
+                  min={1}
+                  max={4}
+                  value={field.state.value}
+                  onValueChange={(value) => field.handleChange(value ?? 1)}
+                  disabled={form.state.isSubmitting}
+                >
+                  <NumberInputScrubArea className="mb-1">
+                    <Label htmlFor={field.name}>Year Level</Label>
+                  </NumberInputScrubArea>
+                  <NumberInputGroup>
+                    <NumberInputDecrement />
+                    <NumberInputField
+                      id={field.name}
+                      name={field.name}
+                      aria-invalid={field.state.meta.errors.length > 0}
+                    />
+                    <NumberInputIncrement />
+                  </NumberInputGroup>
+                </NumberInput>
+                {field.state.meta.errors.map((error, index) => (
+                  <p key={index} className="text-destructive -mt-2 text-xs">
+                    {typeof error === "object" && error !== null
+                      ? error.message
+                      : String(error)}
+                  </p>
+                ))}
+              </div>
+            )}
+          </form.Field>
+          <div className="flex w-full items-center gap-3">
+            <form.Field name="schoolId">
+              {(field) => (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={field.name}>School ID</Label>
+                  <Input
+                    id={field.name}
+                    name={field.name}
+                    type="text"
+                    value={field.state.value}
+                    placeholder="Enter id"
+                    disabled={form.state.isSubmitting}
+                    aria-invalid={field.state.meta.errors.length > 0}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                  {field.state.meta.errors.map((error, index) => (
+                    <p key={index} className="text-destructive -mt-2 text-xs">
+                      {typeof error === "object" && error !== null
+                        ? error.message
+                        : String(error)}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </form.Field>
+            <form.Field name="section">
+              {(field) => (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor={field.name}>Section</Label>
+                  <Input
+                    id={field.name}
+                    name={field.name}
+                    type="text"
+                    value={field.state.value}
+                    placeholder="Enter section"
+                    disabled={form.state.isSubmitting}
+                    aria-invalid={field.state.meta.errors.length > 0}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                  {field.state.meta.errors.map((error, index) => (
+                    <p key={index} className="text-destructive -mt-2 text-xs">
+                      {typeof error === "object" && error !== null
+                        ? error.message
+                        : String(error)}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </form.Field>
+          </div>
           <DialogFooter>
             <form.Subscribe>
               {(state) => (

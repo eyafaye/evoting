@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { trpc } from "@/utils/trpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ArrowLeft, Calendar, MapPin, Users } from "lucide-react";
+import { ArrowLeft, Calendar, Loader2, MapPin, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,15 +30,19 @@ interface PageProps {
 export default function Page({ id }: PageProps) {
   const router = useRouter();
 
-  const { data, isLoading } = useQuery(
+  const { data, isLoading, isError } = useQuery(
     trpc.election.get.id.queryOptions({ id })
   );
 
   if (isLoading) {
-    return <Loader />;
+    return (
+      <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">
+        <Loader2 className="text-primary animate-spin" />
+      </div>
+    );
   }
 
-  if (!data) {
+  if (isError || !data) {
     return (
       <div className="text-muted-foreground flex flex-col items-center justify-center p-6 text-center">
         <div className="text-lg font-medium">No data found</div>

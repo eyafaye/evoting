@@ -12,6 +12,7 @@ import Header, { type Links } from "@/components/header";
 import Loader from "@/components/loader";
 
 import { AdminSidebar } from "./_components/admin-sidebar";
+import UserMenu from "@/components/user-menu";
 
 export default function DashboardLayout({
   children,
@@ -33,11 +34,11 @@ export default function DashboardLayout({
           <div className="flex flex-1 items-center gap-2 px-3">
             <SidebarTrigger className="text-primary-foreground" />
           </div>
-          {/* <div className="ml-auto px-3">
-            <NavActions />
-          </div> */}
+          <div className="ml-auto px-3">
+            <UserMenu />
+          </div>
         </header>
-        <div className="flex flex-1 flex-col items-center gap-4 p-6">
+        <div className="flex flex-1 flex-col items-center gap-4 p-6 max-h-[calc(100vh_-_56px)] overflow-y-auto">
           {children}
         </div>
       </SidebarInset>
