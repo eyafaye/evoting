@@ -6,8 +6,9 @@ model Organization {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  elections Election[]
-  members   OrganizationMember[]
+  elections  Election[]
+  members    OrganizationMember[]
+  candidates Candidate[]
 
   @@unique([name])
   @@map("organization")

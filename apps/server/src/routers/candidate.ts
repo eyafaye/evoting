@@ -103,7 +103,6 @@ export const candidateRouter = router({
 
       const candidate = await prisma.candidate.create({
         data: {
-          name,
           bio,
           positionId,
           userId,
@@ -157,7 +156,6 @@ export const candidateRouter = router({
       const updated = await prisma.candidate.update({
         where: { id },
         data: {
-          name,
           bio,
         },
       });

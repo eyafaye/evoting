@@ -31,6 +31,17 @@ import {
   NumberInputIncrement,
   NumberInputScrubArea,
 } from "@/components/ui/number-input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+import type { Roles } from "../_lib";
 
 export default function CreateUserDialog() {
   const router = useRouter();
@@ -43,6 +54,7 @@ export default function CreateUserDialog() {
       email: "",
       schoolId: "",
       section: "",
+      role: "user" as Roles,
       year: 1,
       password: "",
       confirmPassword: "",
@@ -53,6 +65,7 @@ export default function CreateUserDialog() {
           email: value.email,
           password: value.password,
           name: value.name,
+          role: value.role,
           data: {
             // party: value.partyName,
             year: value.year,
@@ -81,6 +94,7 @@ export default function CreateUserDialog() {
         .object({
           name: z.string().min(1, "Name is required"),
           email: z.email("Please enter a valid email address"),
+          role: z.enum(["admin", "org", "user"]),
           password: z
             .string({ error: "Password is required" })
             .min(8, "Password must be at least 8 characters"),
@@ -119,7 +133,7 @@ export default function CreateUserDialog() {
           </Button>
         }
       />
-      <DialogContent className="w-[420px]">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Add new user</DialogTitle>
           <DialogDescription>
@@ -134,105 +148,76 @@ export default function CreateUserDialog() {
           }}
           className="flex flex-col space-y-4"
         >
-          <form.Field name="name">
-            {(field) => (
-              <form.Subscribe selector={(state) => state.isSubmitting}>
-                {(isSubmitting) => (
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor={field.name}>Full Name</Label>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      value={field.state.value}
-                      placeholder="Enter full name"
-                      disabled={isSubmitting}
-                      aria-invalid={field.state.meta.errors.length > 0}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                    />
-                    {field.state.meta.errors.map((error, index) => (
-                      <p key={index} className="text-destructive -mt-2 text-xs">
-                        {typeof error === "object" && error !== null
-                          ? error.message
-                          : String(error)}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </form.Subscribe>
-            )}
-          </form.Field>
-          <form.Field name="email">
-            {(field) => (
-              <form.Subscribe selector={(state) => state.isSubmitting}>
-                {(isSubmitting) => (
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor={field.name}>Email</Label>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      type="email"
-                      value={field.state.value}
-                      placeholder="Enter email address"
-                      disabled={isSubmitting}
-                      autoComplete="email"
-                      aria-invalid={field.state.meta.errors.length > 0}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                    />
-                    {field.state.meta.errors.map((error, index) => (
-                      <p key={index} className="text-destructive -mt-2 text-xs">
-                        {typeof error === "object" && error !== null
-                          ? error.message
-                          : String(error)}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </form.Subscribe>
-            )}
-          </form.Field>
-          <form.Field name="year">
-            {(field) => (
-              <form.Subscribe selector={(state) => state.isSubmitting}>
-                {(isSubmitting) => (
-                  <div className="flex w-full flex-col gap-4">
-                    <NumberInput
-                      min={1}
-                      max={4}
-                      value={field.state.value}
-                      onValueChange={(value) => field.handleChange(value ?? 1)}
-                      disabled={isSubmitting}
-                    >
-                      <NumberInputScrubArea className="mb-1">
-                        <Label htmlFor={field.name}>Year Level</Label>
-                      </NumberInputScrubArea>
-                      <NumberInputGroup>
-                        <NumberInputDecrement />
-                        <NumberInputField
-                          id={field.name}
-                          name={field.name}
-                          aria-invalid={field.state.meta.errors.length > 0}
-                        />
-                        <NumberInputIncrement />
-                      </NumberInputGroup>
-                    </NumberInput>
-                    {field.state.meta.errors.map((error, index) => (
-                      <p key={index} className="text-destructive -mt-2 text-xs">
-                        {typeof error === "object" && error !== null
-                          ? error.message
-                          : String(error)}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </form.Subscribe>
-            )}
-          </form.Field>
+          <div className="flex w-full items-center gap-3">
+            <form.Field name="name">
+              {(field) => (
+                <form.Subscribe selector={(state) => state.isSubmitting}>
+                  {(isSubmitting) => (
+                    <div className="flex w-full flex-col gap-2">
+                      <Label htmlFor={field.name}>Full Name</Label>
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        value={field.state.value}
+                        placeholder="Enter full name"
+                        disabled={isSubmitting}
+                        aria-invalid={field.state.meta.errors.length > 0}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                      />
+                      {field.state.meta.errors.map((error, index) => (
+                        <p
+                          key={index}
+                          className="text-destructive -mt-2 text-xs"
+                        >
+                          {typeof error === "object" && error !== null
+                            ? error.message
+                            : String(error)}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </form.Subscribe>
+              )}
+            </form.Field>
+            <form.Field name="email">
+              {(field) => (
+                <form.Subscribe selector={(state) => state.isSubmitting}>
+                  {(isSubmitting) => (
+                    <div className="flex w-full flex-col gap-2">
+                      <Label htmlFor={field.name}>Email</Label>
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        type="email"
+                        value={field.state.value}
+                        placeholder="Enter email address"
+                        disabled={isSubmitting}
+                        autoComplete="email"
+                        aria-invalid={field.state.meta.errors.length > 0}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                      />
+                      {field.state.meta.errors.map((error, index) => (
+                        <p
+                          key={index}
+                          className="text-destructive -mt-2 text-xs"
+                        >
+                          {typeof error === "object" && error !== null
+                            ? error.message
+                            : String(error)}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </form.Subscribe>
+              )}
+            </form.Field>
+          </div>
           <div className="flex w-full items-center gap-3">
             <form.Field name="schoolId">
               {(field) => (
                 <form.Subscribe selector={(state) => state.isSubmitting}>
                   {(isSubmitting) => (
-                    <div className="flex flex-col gap-2">
+                    <div className="flex w-full flex-col gap-2">
                       <Label htmlFor={field.name}>School ID</Label>
                       <Input
                         id={field.name}
@@ -240,7 +225,6 @@ export default function CreateUserDialog() {
                         type="text"
                         value={field.state.value}
                         placeholder="Enter id"
-
                         disabled={isSubmitting}
                         aria-invalid={field.state.meta.errors.length > 0}
                         onChange={(e) => field.handleChange(e.target.value)}
@@ -264,7 +248,7 @@ export default function CreateUserDialog() {
               {(field) => (
                 <form.Subscribe selector={(state) => state.isSubmitting}>
                   {(isSubmitting) => (
-                    <div className="flex flex-col gap-2">
+                    <div className="flex w-full flex-col gap-2">
                       <Label htmlFor={field.name}>Section</Label>
                       <Input
                         id={field.name}
@@ -272,7 +256,6 @@ export default function CreateUserDialog() {
                         type="text"
                         value={field.state.value}
                         placeholder="Enter section"
-
                         disabled={isSubmitting}
                         aria-invalid={field.state.meta.errors.length > 0}
                         onChange={(e) => field.handleChange(e.target.value)}
@@ -293,10 +276,10 @@ export default function CreateUserDialog() {
               )}
             </form.Field>
           </div>
-          {/* <div>
+          <div className="flex w-full items-center gap-3">
             <form.Field name="role">
               {(field) => (
-                <div className="space-y-2">
+                <div className="w-full space-y-2">
                   <Label htmlFor={field.name}>Role</Label>
                   <Select
                     value={field.state.value}
@@ -312,7 +295,7 @@ export default function CreateUserDialog() {
                       <SelectGroup>
                         <SelectLabel>Role</SelectLabel>
                         <SelectItem value="user">User</SelectItem>
-                        <SelectItem value="org">Organization</SelectItem>
+                        <SelectItem value="org">Organization Officer</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -327,7 +310,49 @@ export default function CreateUserDialog() {
                 </div>
               )}
             </form.Field>
-          </div> */}
+            <form.Field name="year">
+              {(field) => (
+                <form.Subscribe selector={(state) => state.isSubmitting}>
+                  {(isSubmitting) => (
+                    <div className="flex w-full flex-col gap-4">
+                      <NumberInput
+                        min={1}
+                        max={4}
+                        value={field.state.value}
+                        onValueChange={(value) =>
+                          field.handleChange(value ?? 1)
+                        }
+                        disabled={isSubmitting}
+                      >
+                        <NumberInputScrubArea className="mb-1">
+                          <Label htmlFor={field.name}>Year Level</Label>
+                        </NumberInputScrubArea>
+                        <NumberInputGroup>
+                          <NumberInputDecrement />
+                          <NumberInputField
+                            id={field.name}
+                            name={field.name}
+                            aria-invalid={field.state.meta.errors.length > 0}
+                          />
+                          <NumberInputIncrement />
+                        </NumberInputGroup>
+                      </NumberInput>
+                      {field.state.meta.errors.map((error, index) => (
+                        <p
+                          key={index}
+                          className="text-destructive -mt-2 text-xs"
+                        >
+                          {typeof error === "object" && error !== null
+                            ? error.message
+                            : String(error)}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </form.Subscribe>
+              )}
+            </form.Field>
+          </div>
           <form.Field name="password">
             {(field) => (
               <form.Subscribe selector={(state) => state.isSubmitting}>

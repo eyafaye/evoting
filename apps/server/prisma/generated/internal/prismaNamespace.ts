@@ -1365,10 +1365,10 @@ export type PositionScalarFieldEnum = (typeof PositionScalarFieldEnum)[keyof typ
 
 export const CandidateScalarFieldEnum = {
   id: 'id',
-  name: 'name',
   bio: 'bio',
   positionId: 'positionId',
   userId: 'userId',
+  organizationId: 'organizationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

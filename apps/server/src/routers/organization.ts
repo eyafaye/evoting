@@ -69,6 +69,18 @@ export const organizationRouter = router({
                 },
               },
             },
+            candidates: {
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                  },
+                },
+                position: true,
+              },
+            },
           },
         });
       }),
@@ -140,13 +152,13 @@ export const organizationRouter = router({
           },
         });
 
-        await prisma.organizationMember.create({
-          data: {
-            organizationId: organization.id,
-            userId: ctx.session.user.id,
-            role: OrganizationRole.ADMIN,
-          },
-        });
+        // await prisma.organizationMember.create({
+        //   data: {
+        //     organizationId: organization.id,
+        //     userId: ctx.session.user.id,
+        //     role: OrganizationRole.ADMIN,
+        //   },
+        // });
 
         return organization;
       } catch (err) {
@@ -187,8 +199,12 @@ export const organizationRouter = router({
           where: { id: input.id },
           data: {
             ...(input.name && { name: input.name }),
-            ...(input.description !== undefined && { description: input.description }),
-            ...(input.shortName !== undefined && { shortName: input.shortName }),
+            ...(input.description !== undefined && {
+              description: input.description,
+            }),
+            ...(input.shortName !== undefined && {
+              shortName: input.shortName,
+            }),
           },
         });
       } catch (err) {
@@ -254,13 +270,15 @@ export const organizationRouter = router({
       .mutation(async ({ input, ctx }) => {
         try {
           // Check if the requester is admin of the organization
-          const requesterMembership = await prisma.organizationMember.findFirst({
-            where: {
-              organizationId: input.organizationId,
-              userId: ctx.session.user.id,
-              role: OrganizationRole.ADMIN,
-            },
-          });
+          const requesterMembership = await prisma.organizationMember.findFirst(
+            {
+              where: {
+                organizationId: input.organizationId,
+                userId: ctx.session.user.id,
+                role: OrganizationRole.ADMIN,
+              },
+            }
+          );
 
           if (!requesterMembership) {
             throw new TRPCError({
@@ -322,13 +340,15 @@ export const organizationRouter = router({
       .mutation(async ({ input, ctx }) => {
         try {
           // Check if the requester is admin of the organization
-          const requesterMembership = await prisma.organizationMember.findFirst({
-            where: {
-              organizationId: input.organizationId,
-              userId: ctx.session.user.id,
-              role: OrganizationRole.ADMIN,
-            },
-          });
+          const requesterMembership = await prisma.organizationMember.findFirst(
+            {
+              where: {
+                organizationId: input.organizationId,
+                userId: ctx.session.user.id,
+                role: OrganizationRole.ADMIN,
+              },
+            }
+          );
 
           if (!requesterMembership) {
             throw new TRPCError({
@@ -367,13 +387,15 @@ export const organizationRouter = router({
       .mutation(async ({ input, ctx }) => {
         try {
           // Check if the requester is admin of the organization
-          const requesterMembership = await prisma.organizationMember.findFirst({
-            where: {
-              organizationId: input.organizationId,
-              userId: ctx.session.user.id,
-              role: OrganizationRole.ADMIN,
-            },
-          });
+          const requesterMembership = await prisma.organizationMember.findFirst(
+            {
+              where: {
+                organizationId: input.organizationId,
+                userId: ctx.session.user.id,
+                role: OrganizationRole.ADMIN,
+              },
+            }
+          );
 
           if (!requesterMembership) {
             throw new TRPCError({

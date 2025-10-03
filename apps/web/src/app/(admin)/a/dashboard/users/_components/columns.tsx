@@ -40,11 +40,6 @@ import type { User } from "../../../../../../../../server/prisma/generated/clien
 import OrganizationsDialog from "./organizations-dialog";
 import { UpdateUserDialog } from "./update-user-dialog";
 
-// import ImageUploader from "@/components/image-uploader";
-// import TableRowImage from "@/components/table-row-image";
-
-// import EditUserDialog from "./edit-user-dialog";
-
 export const columns: ColumnDef<User>[] = [
   {
     id: "select",
@@ -101,6 +96,18 @@ export const columns: ColumnDef<User>[] = [
   {
     accessorKey: "email",
     header: "Email",
+  },
+  {
+    accessorKey: "schoolId",
+    header: "ID",
+  },
+  {
+    accessorKey: "year",
+    header: "Year Level",
+  },
+  {
+    accessorKey: "role",
+    header: "Role",
   },
   // {
   //   accessorKey: "emailVerified",

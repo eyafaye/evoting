@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { trpc } from "@/utils/trpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -43,6 +44,7 @@ export default function OrganizationsPage() {
       </div>
     );
   }
+  
   return (
     <div className="container w-full space-y-4">
       <div className="flex items-center justify-between">
@@ -69,7 +71,12 @@ export default function OrganizationsPage() {
               <CardDescription>{organization.description}</CardDescription>
             </CardHeader>
             <CardFooter>
-              <UpdateOrgDialog organization={organization} />
+              <Link
+                className={buttonVariants({ variant: "outline" })}
+                href={`/a/dashboard/organizations/${organization.id}`}
+              >
+                View
+              </Link>
             </CardFooter>
           </Card>
         ))}
