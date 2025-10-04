@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { UserRole } from "@/lib/enums";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,8 +42,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type { Roles } from "../_lib";
-
 export default function CreateUserDialog() {
   const router = useRouter();
   const qc = useQueryClient();
@@ -54,7 +53,7 @@ export default function CreateUserDialog() {
       email: "",
       schoolId: "",
       section: "",
-      role: "user" as Roles,
+      role: "user",
       year: 1,
       password: "",
       confirmPassword: "",
@@ -284,7 +283,7 @@ export default function CreateUserDialog() {
                   <Select
                     value={field.state.value}
                     onValueChange={(val) => {
-                      field.handleChange(val as Roles);
+                      field.handleChange(val as UserRole);
                     }}
                     disabled={form.state.isSubmitting}
                   >
@@ -294,8 +293,10 @@ export default function CreateUserDialog() {
                     <SelectContent>
                       <SelectGroup>
                         <SelectLabel>Role</SelectLabel>
-                        <SelectItem value="user">User</SelectItem>
-                        <SelectItem value="org">Organization Officer</SelectItem>
+                        <SelectItem value={UserRole.USER}>User</SelectItem>
+                        <SelectItem value={UserRole.ORG}>
+                          Organization Officer
+                        </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>

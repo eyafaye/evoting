@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import z from "zod";
 
+import { UserRole } from "@/lib/enums";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,6 +30,15 @@ import {
   NumberInputIncrement,
   NumberInputScrubArea,
 } from "@/components/ui/number-input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 import type { User } from "../../../../../../../../server/prisma/generated/client";
 
@@ -52,6 +62,7 @@ export function UpdateUserDialog({
     defaultValues: {
       name: user.name,
       email: user.email,
+      role: user.role as UserRole,
       schoolId: user.schoolId ?? "",
       section: user.section ?? "",
       year: user.year ?? 1,
@@ -80,6 +91,7 @@ export function UpdateUserDialog({
     validators: {
       onSubmit: z.object({
         name: z.string().min(1, "Name is required"),
+        role: z.enum(["admin", "org", "user"]),
         email: z.email("Please enter a valid email address"),
         schoolId: z.string().min(1, "School ID is required"),
         section: z.string().min(1, "Section is required"),
@@ -165,43 +177,85 @@ export function UpdateUserDialog({
               </form.Subscribe>
             )}
           </form.Field>
-          <form.Field name="year">
-            {(field) => (
-              <form.Subscribe selector={(state) => state.isSubmitting}>
-                {(isSubmitting) => (
-                  <div className="flex w-full flex-col gap-4">
-                    <NumberInput
-                      min={1}
-                      max={4}
-                      value={field.state.value}
-                      onValueChange={(value) => field.handleChange(value ?? 1)}
-                      disabled={isSubmitting}
+          <div className="flex w-full items-center gap-3">
+            <form.Field name="role">
+              {(field) => (
+                <div className="w-full space-y-2">
+                  <Label htmlFor={field.name}>Role</Label>
+                  <Select
+                    value={field.state.value}
+                    onValueChange={(val) => {
+                      field.handleChange(val as UserRole);
+                    }}
+                    disabled={form.state.isSubmitting}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectLabel>Role</SelectLabel>
+                        <SelectItem value={UserRole.USER}>User</SelectItem>
+                        <SelectItem value={UserRole.ORG}>
+                          Organization Officer
+                        </SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                  {field.state.meta.errors.map((error) => (
+                    <p
+                      key={error?.message}
+                      className="text-destructive text-sm"
                     >
-                      <NumberInputScrubArea className="mb-1">
-                        <Label htmlFor={field.name}>Year Level</Label>
-                      </NumberInputScrubArea>
-                      <NumberInputGroup>
-                        <NumberInputDecrement />
-                        <NumberInputField
-                          id={field.name}
-                          name={field.name}
-                          aria-invalid={field.state.meta.errors.length > 0}
-                        />
-                        <NumberInputIncrement />
-                      </NumberInputGroup>
-                    </NumberInput>
-                    {field.state.meta.errors.map((error, index) => (
-                      <p key={index} className="text-destructive -mt-2 text-xs">
-                        {typeof error === "object" && error !== null
-                          ? error.message
-                          : String(error)}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </form.Subscribe>
-            )}
-          </form.Field>
+                      {error?.message}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </form.Field>
+            <form.Field name="year">
+              {(field) => (
+                <form.Subscribe selector={(state) => state.isSubmitting}>
+                  {(isSubmitting) => (
+                    <div className="flex w-full flex-col gap-4">
+                      <NumberInput
+                        min={1}
+                        max={4}
+                        value={field.state.value}
+                        onValueChange={(value) =>
+                          field.handleChange(value ?? 1)
+                        }
+                        disabled={isSubmitting}
+                      >
+                        <NumberInputScrubArea className="mb-1">
+                          <Label htmlFor={field.name}>Year Level</Label>
+                        </NumberInputScrubArea>
+                        <NumberInputGroup>
+                          <NumberInputDecrement />
+                          <NumberInputField
+                            id={field.name}
+                            name={field.name}
+                            aria-invalid={field.state.meta.errors.length > 0}
+                          />
+                          <NumberInputIncrement />
+                        </NumberInputGroup>
+                      </NumberInput>
+                      {field.state.meta.errors.map((error, index) => (
+                        <p
+                          key={index}
+                          className="text-destructive -mt-2 text-xs"
+                        >
+                          {typeof error === "object" && error !== null
+                            ? error.message
+                            : String(error)}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </form.Subscribe>
+              )}
+            </form.Field>
+          </div>
           <div className="flex w-full items-center gap-3">
             <form.Field name="schoolId">
               {(field) => (

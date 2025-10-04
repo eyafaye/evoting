@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { UserRole } from "@/lib/enums";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -174,12 +175,15 @@ export const columns: ColumnDef<User>[] = [
             onOpenChange={setEditDialogOpen}
             menuTriggerRef={menuTriggerRef}
           />
-          <OrganizationsDialog
-            userId={user.id}
-            open={orgDialogOpen}
-            onOpenChange={setOrgDialogOpen}
-            menuTriggerRef={menuTriggerRef}
-          />
+          {user.role !== UserRole.ADMIN && (
+            <OrganizationsDialog
+              userId={user.id}
+              open={orgDialogOpen}
+              onOpenChange={setOrgDialogOpen}
+              menuTriggerRef={menuTriggerRef}
+              userRole={user.role}
+            />
+          )}
         </React.Fragment>
       );
     },

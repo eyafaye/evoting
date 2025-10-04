@@ -124,7 +124,7 @@ export default function Page({ id }: PageProps) {
                       key={candidate.id}
                       className="flex items-start justify-between rounded-lg border p-4"
                     >
-                      <div className="space-y-2">
+                      {/* <div className="space-y-2">
                         <h4 className="font-medium">{candidate.name}</h4>
                         {candidate.user && (
                           <div className="text-sm text-muted-foreground">
@@ -153,7 +153,7 @@ export default function Page({ id }: PageProps) {
                             {candidate.party}
                           </Badge>
                         )}
-                      </div>
+                      </div> */}
                       <div className="flex space-x-2">
                         <EditCandidateDialog data={candidate} />
                         <DeleteCandidateButton id={candidate.id} />

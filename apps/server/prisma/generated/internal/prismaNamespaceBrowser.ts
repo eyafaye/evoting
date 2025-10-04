@@ -141,8 +141,10 @@ export type PositionScalarFieldEnum = (typeof PositionScalarFieldEnum)[keyof typ
 export const CandidateScalarFieldEnum = {
   id: 'id',
   bio: 'bio',
+  name: 'name',
+  studentId: 'studentId',
+  yearAndCourse: 'yearAndCourse',
   positionId: 'positionId',
-  userId: 'userId',
   organizationId: 'organizationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -154,7 +156,6 @@ export type CandidateScalarFieldEnum = (typeof CandidateScalarFieldEnum)[keyof t
 export const VoteScalarFieldEnum = {
   id: 'id',
   electionId: 'electionId',
-  positionId: 'positionId',
   candidateId: 'candidateId',
   userId: 'userId',
   createdAt: 'createdAt'

@@ -24,6 +24,42 @@ export const electionRouter = router({
         },
       });
     }),
+    byOrganization: protectedProcedure
+      .input(
+        z.object({
+          organizationId: z.string().nullable(),
+        })
+      )
+      .query(async ({ input }) => {
+        const { organizationId } = input;
+
+        if (!organizationId) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Organization ID is required.",
+          });
+        }
+
+        return await prisma.election.findMany({
+          where: {
+            organizationId: organizationId,
+          },
+          include: {
+            positions: {
+              include: {
+                candidates: {
+                  include: {
+                    user: true,
+                  },
+                },
+              },
+            },
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+        });
+      }),
     id: protectedProcedure
       .input(
         z.object({
@@ -73,10 +109,10 @@ export const electionRouter = router({
               positions: {
                 include: {
                   candidates: {
-                include: {
-                  user: true,
-                },
-              },
+                    include: {
+                      user: true,
+                    },
+                  },
                 },
               },
               vote: {

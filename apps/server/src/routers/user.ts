@@ -24,19 +24,29 @@ export const userRouter = router({
         schoolId: z.string().min(1, { message: "School ID is required" }),
         section: z.string().min(1, { message: "Section is required" }),
         year: z.number().min(1, { message: "Year is required" }),
+        role: z.enum(["admin", "org", "user"]),
       })
     )
     .mutation(async ({ input }) => {
-      const { id, ...rest } = input;
+      const { id, role, ...rest } = input;
       try {
         const user = await prisma.user.update({
           where: {
             id: id,
           },
           data: {
+            role,
             ...rest,
           },
         });
+
+        if (role === "user") {
+          await prisma.organizationMember.updateMany({
+            where: { userId: id },
+            data: { role: "MEMBER" },
+          });
+        }
+
         return user;
       } catch (error: any) {
         if (error.code === "P2002" && error.meta?.target?.includes("email")) {

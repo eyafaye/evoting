@@ -2,16 +2,24 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "../../prisma";
 import { admin as adminPlugin, customSession } from "better-auth/plugins";
+import { OrganizationMember } from "../../prisma/generated/client";
 
 async function getUserInfo(userId: string): Promise<{
   role: string | null;
   schoolId: string | null;
   section: string | null;
   year: number | null;
+  organizationMemberships: OrganizationMember[];
 }> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { role: true, schoolId: true, section: true, year: true },
+    select: {
+      role: true,
+      schoolId: true,
+      section: true,
+      year: true,
+      organizationMemberships: true,
+    },
   });
 
   if (!user) {
@@ -24,6 +32,7 @@ async function getUserInfo(userId: string): Promise<{
     schoolId: user.schoolId || null,
     section: user.section || null,
     year: user.year || null,
+    organizationMemberships: user.organizationMemberships,
   };
 }
 
@@ -67,6 +76,7 @@ export const auth = betterAuth({
           schoolId: userInfo.schoolId,
           section: userInfo.section,
           year: userInfo.year,
+          organizationMemberships: userInfo.organizationMemberships,
         },
         session,
       };

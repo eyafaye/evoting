@@ -3,10 +3,15 @@
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
-import Header, { type Links } from "@/components/header";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import Loader from "@/components/loader";
+import UserMenu from "@/components/user-menu";
 
-const links: Links = [{ href: "/o/dashboard/candidates", label: "Candidates" }];
+import { OrgSidebar } from "./_components/org-sidebar";
 
 export default function DashboardLayout({
   children,
@@ -21,9 +26,21 @@ export default function DashboardLayout({
   if (!session || session.user.role !== "org") return router.push("/login");
 
   return (
-    <main>
-      <Header links={links} />
-      <div className="flex items-center justify-center p-6">{children}</div>
-    </main>
+    <SidebarProvider>
+      <OrgSidebar />
+      <SidebarInset>
+        <header className="bg-primary flex h-14 shrink-0 items-center gap-2">
+          <div className="flex flex-1 items-center gap-2 px-3">
+            <SidebarTrigger className="text-primary-foreground" />
+          </div>
+          <div className="ml-auto px-3">
+            <UserMenu />
+          </div>
+        </header>
+        <div className="flex max-h-[calc(100vh_-_56px)] flex-1 flex-col items-center gap-4 overflow-y-auto p-6">
+          {children}
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

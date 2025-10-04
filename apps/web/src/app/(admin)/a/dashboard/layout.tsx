@@ -8,7 +8,6 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import Header, { type Links } from "@/components/header";
 import Loader from "@/components/loader";
 
 import { AdminSidebar } from "./_components/admin-sidebar";

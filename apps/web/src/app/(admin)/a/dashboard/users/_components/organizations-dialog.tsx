@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EllipsisVertical, Loader2, Trash, User } from "lucide-react";
 import { toast } from "sonner";
 
-import { OrganizationRole } from "@/lib/enums";
+import { OrganizationRole, UserRole } from "@/lib/enums";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,6 +52,7 @@ type OrganizationsWithDates = Omit<Organization, "createdAt" | "updatedAt"> & {
 
 interface OrganizationsDialogProps {
   userId: string;
+  userRole: string | null;
   open: boolean;
   onOpenChange: (state: boolean) => void;
   menuTriggerRef: React.RefObject<HTMLButtonElement | null>;
@@ -59,6 +60,7 @@ interface OrganizationsDialogProps {
 
 export default function OrganizationsDialog({
   userId,
+  userRole,
   open,
   onOpenChange,
   menuTriggerRef,
@@ -133,6 +135,7 @@ export default function OrganizationsDialog({
                     key={organization.id}
                     data={organization}
                     userId={userId}
+                    userRole={userRole}
                   />
                 ))}
               </div>
@@ -294,10 +297,11 @@ function AddOrgButton({
 
 interface OrgItemCardProps {
   userId: string;
+  userRole: string | null;
   data: OrganizationsWithDates;
 }
 
-function OrgItemCard({ data, userId }: OrgItemCardProps) {
+function OrgItemCard({ data, userId, userRole }: OrgItemCardProps) {
   const qc = useQueryClient();
   const [open, setOpen] = React.useState(false);
   const menuTriggerRef = React.useRef<HTMLButtonElement>(null);
@@ -406,7 +410,12 @@ function OrgItemCard({ data, userId }: OrgItemCardProps) {
               <SelectContent>
                 <SelectGroup>
                   <SelectLabel>Role</SelectLabel>
-                  <SelectItem value={OrganizationRole.ADMIN}>Admin</SelectItem>
+                  <SelectItem
+                    value={OrganizationRole.ADMIN}
+                    disabled={userRole !== UserRole.ORG}
+                  >
+                    Admin
+                  </SelectItem>
                   <SelectItem value={OrganizationRole.MEMBER}>
                     Member
                   </SelectItem>

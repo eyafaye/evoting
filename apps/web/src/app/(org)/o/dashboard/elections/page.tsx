@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { trpc } from "@/utils/trpc";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { useOrgStore } from "@/hooks/use-org-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,8 +34,14 @@ import { getStatusColor } from "./_lib";
 
 export default function ElectionsPage() {
   const qc = useQueryClient();
+  const { orgId } = useOrgStore();
   const { data, isLoading, isError } = useQuery(
-    trpc.election.get.all.queryOptions()
+    trpc.election.get.byOrganization.queryOptions(
+      { organizationId: orgId },
+      {
+        enabled: !!orgId,
+      }
+    )
   );
 
   const { mutateAsync, isPending } = useMutation(
@@ -51,7 +59,7 @@ export default function ElectionsPage() {
     );
   }
 
-  if (isError || !data) {
+  if (isError || !data || !orgId) {
     return (
       <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">
         <p className="text-destructive">Failed to load data</p>
@@ -70,7 +78,7 @@ export default function ElectionsPage() {
             Create and manage university elections
           </p>
         </div>
-        <CreateElectionDialog />
+        <CreateElectionDialog orgId={orgId} />
       </div>
       <div className="grid gap-6">
         {data.map((election) => (
@@ -189,8 +197,12 @@ export default function ElectionsPage() {
                     <UpdateElectionDialog
                       election={election}
                       disabled={election.status === "ACTIVE"}
+                      orgId={orgId}
                     />
                   )}
+                  <Link href={`/o/dashboard/elections/${election.id}`}>
+                    View
+                  </Link>
                 </div>
                 {election.status === "ACTIVE" && (
                   <Button

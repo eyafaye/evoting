@@ -9,7 +9,6 @@ model User {
   sessions      Session[]
   accounts      Account[]
   votes         Vote[]
-  candidates    Candidate[]
 
   role       String?
   banned     Boolean?  @default(false)

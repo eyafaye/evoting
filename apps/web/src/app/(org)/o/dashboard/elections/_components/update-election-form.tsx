@@ -65,26 +65,17 @@ interface UpdateElectionDialogProps {
     updatedAt: string;
   };
   disabled?: boolean;
+  orgId: string;
 }
 
 export function UpdateElectionDialog({
   election,
   disabled,
+  orgId,
 }: UpdateElectionDialogProps) {
   const qc = useQueryClient();
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = React.useState(false);
-
-  const {
-    data: organizations,
-    isLoading,
-    isError,
-  } = useQuery(
-    trpc.organization.get.all.queryOptions(undefined, {
-      enabled: isOpen,
-    })
-  );
-
   const { mutateAsync } = useMutation(trpc.election.update.mutationOptions());
 
   const form = useForm({
@@ -94,11 +85,10 @@ export function UpdateElectionDialog({
       startDate: election.startDate,
       endDate: election.endDate,
       positions: election.positions.map((p) => p.name),
-      organizationId: election.organizationId,
     },
     onSubmit: async ({ value }) => {
       await mutateAsync(
-        { id: election.id, ...value },
+        { id: election.id, organizationId: orgId, ...value },
         {
           onSuccess: () => {
             qc.invalidateQueries({
@@ -185,52 +175,6 @@ export function UpdateElectionDialog({
                 ))}
               </div>
             )}
-          </form.Field>
-          <form.Field name="organizationId">
-            {(field) => {
-              return (
-                <div className="space-y-2">
-                  <Label htmlFor={field.name}>
-                    Organization
-                    {isLoading && <Loader2 className="size-3 animate-spin" />}
-                  </Label>
-                  <Select
-                    value={field.state.value}
-                    onValueChange={(value) => {
-                      field.handleChange(value);
-                    }}
-                    disabled={form.state.isSubmitting || isLoading}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select organization..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectLabel>Organizations</SelectLabel>
-                        {organizations?.map((org) => (
-                          <SelectItem key={org.id} value={org.id}>
-                            <div className="flex flex-col items-start">
-                              <span className="font-medium">
-                                {org.name} ({org.shortName})
-                              </span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-
-                  {field.state.meta.errors.map((error) => (
-                    <p
-                      key={error?.message}
-                      className="text-destructive text-sm"
-                    >
-                      {error?.message}
-                    </p>
-                  ))}
-                </div>
-              );
-            }}
           </form.Field>
           <div className="grid grid-cols-2 gap-4">
             <form.Field name="startDate">
