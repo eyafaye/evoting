@@ -37,9 +37,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 
-import type { User } from "../../../../../../../../server/prisma/generated/client";
+import type { Candidate } from "../../../../../../../../server/prisma/generated/client";
+import UpdateCandidateDialog from "./update-candidate-dialog";
 
-export const columns: ColumnDef<User>[] = [
+export const columns: ColumnDef<Candidate>[] = [
   {
     id: "select",
     header: ({ table }) => (
@@ -60,25 +61,6 @@ export const columns: ColumnDef<User>[] = [
     enableSorting: false,
     enableHiding: false,
   },
-  // {
-  //   accessorKey: "id",
-  //   header: "ID",
-  //   cell: ({ row }) => {
-  //     const id = row.original.id;
-  //     return (
-  //       <div
-  //         className="text-muted-foreground hover:text-primary max-w-[120px] cursor-pointer truncate"
-  //         onClick={() => {
-  //           navigator.clipboard.writeText(id);
-  //           toast("Copied to clipboard");
-  //         }}
-  //         title={id}
-  //       >
-  //         {id}
-  //       </div>
-  //     );
-  //   },
-  // },
   {
     accessorKey: "name",
     header: ({ column }) => (
@@ -93,97 +75,53 @@ export const columns: ColumnDef<User>[] = [
     },
   },
   {
-    accessorKey: "email",
-    header: "Email",
+    accessorKey: "bio",
+    header: "Bio",
   },
   {
-    accessorKey: "schoolId",
+    accessorKey: "studentId",
     header: "ID",
   },
   {
-    accessorKey: "year",
-    header: "Year Level",
+    accessorKey: "yearAndCourse",
+    header: "Year and Course",
   },
   {
-    accessorKey: "role",
-    header: "Role",
-  },
-  // {
-  //   accessorKey: "emailVerified",
-  //   header: "Verified",
-  //   cell: ({ row }) => {
-  //     const verified = row.original.emailVerified;
-  //     return (
-  //       <Badge
-  //         variant={verified ? "default" : "secondary"}
-  //         className={
-  //           verified
-  //             ? "bg-green-500/10 text-green-500"
-  //             : "bg-yellow-500/10 text-yellow-500"
-  //         }
-  //       >
-  //         {verified ? "Verified" : "Unverified"}
-  //       </Badge>
-  //     );
-  //   },
-  // },
-  {
-    accessorKey: "createdAt",
-    header: "Created",
+    id: "actions",
     cell: ({ row }) => {
-      return new Date(row.original.createdAt).toLocaleDateString();
+      const candidate = row.original;
+      const menuTriggerRef = React.useRef<HTMLButtonElement>(null);
+      const [editDialogOpen, setEditDialogOpen] = React.useState(false);
+
+      return (
+        <React.Fragment>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="ghost" className="mx-auto h-8 w-8 p-0">
+                  <span className="sr-only">Open menu</span>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              }
+            />
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <DropdownMenuGroupLabel>Actions</DropdownMenuGroupLabel>
+                <DropdownMenuItem onClick={() => setEditDialogOpen(true)}>
+                  <Pen />
+                  <span>Edit</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <UpdateCandidateDialog
+            data={candidate}
+            open={editDialogOpen}
+            onOpenChange={setEditDialogOpen}
+            menuTriggerRef={menuTriggerRef}
+          />
+        </React.Fragment>
+      );
     },
   },
-  // {
-  //   id: "actions",
-  //   cell: ({ row }) => {
-  //     const user = row.original;
-  //     const menuTriggerRef = React.useRef<HTMLButtonElement>(null);
-  //     const [editDialogOpen, setEditDialogOpen] = React.useState(false);
-  //     const [orgDialogOpen, setOrgDialogOpen] = React.useState(false);
-
-  //     return (
-  //       <React.Fragment>
-  //         <DropdownMenu>
-  //           <DropdownMenuTrigger
-  //             render={
-  //               <Button variant="ghost" className="mx-auto h-8 w-8 p-0">
-  //                 <span className="sr-only">Open menu</span>
-  //                 <MoreHorizontal className="h-4 w-4" />
-  //               </Button>
-  //             }
-  //           />
-  //           <DropdownMenuContent>
-  //             <DropdownMenuGroup>
-  //               <DropdownMenuGroupLabel>Actions</DropdownMenuGroupLabel>
-  //               <DropdownMenuItem onClick={() => setEditDialogOpen(true)}>
-  //                 <Pen />
-  //                 <span>Edit</span>
-  //               </DropdownMenuItem>
-  //               <DropdownMenuItem onClick={() => setOrgDialogOpen(true)}>
-  //                 <BuildingIcon />
-  //                 <span>Organizations</span>
-  //               </DropdownMenuItem>
-  //             </DropdownMenuGroup>
-  //           </DropdownMenuContent>
-  //         </DropdownMenu>
-  //         <UpdateUserDialog
-  //           user={user}
-  //           open={editDialogOpen}
-  //           onOpenChange={setEditDialogOpen}
-  //           menuTriggerRef={menuTriggerRef}
-  //         />
-  //         {user.role !== UserRole.ADMIN && (
-  //           <OrganizationsDialog
-  //             userId={user.id}
-  //             open={orgDialogOpen}
-  //             onOpenChange={setOrgDialogOpen}
-  //             menuTriggerRef={menuTriggerRef}
-  //             userRole={user.role}
-  //           />
-  //         )}
-  //       </React.Fragment>
-  //     );
-  //   },
-  // },
 ];

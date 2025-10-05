@@ -19,7 +19,7 @@ import { toast } from "sonner";
 
 import { useOrgStore } from "@/hooks/use-org-store";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -115,10 +115,6 @@ export default function ElectionsPage() {
                   <Settings className="h-4 w-4" />
                   <span>{election.positions.length} positions</span>
                 </div>
-                <div className="flex items-center space-x-2 text-gray-600">
-                  <BarChart3 className="h-4 w-4" />
-                  {/* <span>{election.candidates} candidates</span> */}
-                </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 {election.positions.map((position) => (
@@ -200,7 +196,13 @@ export default function ElectionsPage() {
                       orgId={orgId}
                     />
                   )}
-                  <Link href={`/o/dashboard/elections/${election.id}`}>
+                  <Link
+                    href={`/o/dashboard/elections/${election.id}`}
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "sm",
+                    })}
+                  >
                     View
                   </Link>
                 </div>

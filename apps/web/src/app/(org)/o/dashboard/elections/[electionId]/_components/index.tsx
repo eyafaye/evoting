@@ -19,7 +19,8 @@ import {
 import Loader from "@/components/loader";
 
 import { getStatusColor } from "../_lib";
-import CreateCandidateDialog from "./create-candidate-dialog";
+import CreateCandidateDialog from "../../../candidates/_components/create-candidate-dialog";
+import AddCandidate from "./add-candidate";
 import DeleteCandidateButton from "./delete-candidate-button";
 import EditCandidateDialog from "./edit-candildate-dialog";
 
@@ -109,7 +110,7 @@ export default function Page({ id }: PageProps) {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg">{position.name}</CardTitle>
-                <CreateCandidateDialog positionId={position.id} />
+                <AddCandidate position={position} electionId={id} />
               </div>
             </CardHeader>
             <CardContent>
@@ -124,9 +125,9 @@ export default function Page({ id }: PageProps) {
                       key={candidate.id}
                       className="flex items-start justify-between rounded-lg border p-4"
                     >
-                      {/* <div className="space-y-2">
+                      <div className="space-y-2">
                         <h4 className="font-medium">{candidate.name}</h4>
-                        {candidate.user && (
+                        {/* {candidate.user && (
                           <div className="text-sm text-muted-foreground">
                             <p><span className="font-medium">User:</span> {candidate.user.name}</p>
                             <p><span className="font-medium">Email:</span> {candidate.user.email}</p>
@@ -140,11 +141,11 @@ export default function Page({ id }: PageProps) {
                               <p><span className="font-medium">Section:</span> {candidate.user.section}</p>
                             )}
                           </div>
-                        )}
+                        )} */}
                         <p className="text-muted-foreground mt-1 text-sm">
                           {candidate.bio}
                         </p>
-                        {candidate.party && (
+                        {/* {candidate.party && (
                           <Badge
                             variant="secondary"
                             className="bg-primary/10 text-primary hover:bg-primary/20 font-medium"
@@ -152,8 +153,8 @@ export default function Page({ id }: PageProps) {
                             <MapPin className="mr-1 h-3 w-3" />
                             {candidate.party}
                           </Badge>
-                        )}
-                      </div> */}
+                        )} */}
+                      </div>
                       <div className="flex space-x-2">
                         <EditCandidateDialog data={candidate} />
                         <DeleteCandidateButton id={candidate.id} />

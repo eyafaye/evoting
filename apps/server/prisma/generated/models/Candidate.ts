@@ -29,6 +29,7 @@ export type CandidateMinAggregateOutputType = {
   name: string | null
   studentId: string | null
   yearAndCourse: string | null
+  contact: string | null
   positionId: string | null
   organizationId: string | null
   createdAt: Date | null
@@ -41,6 +42,7 @@ export type CandidateMaxAggregateOutputType = {
   name: string | null
   studentId: string | null
   yearAndCourse: string | null
+  contact: string | null
   positionId: string | null
   organizationId: string | null
   createdAt: Date | null
@@ -53,6 +55,7 @@ export type CandidateCountAggregateOutputType = {
   name: number
   studentId: number
   yearAndCourse: number
+  contact: number
   positionId: number
   organizationId: number
   createdAt: number
@@ -67,6 +70,7 @@ export type CandidateMinAggregateInputType = {
   name?: true
   studentId?: true
   yearAndCourse?: true
+  contact?: true
   positionId?: true
   organizationId?: true
   createdAt?: true
@@ -79,6 +83,7 @@ export type CandidateMaxAggregateInputType = {
   name?: true
   studentId?: true
   yearAndCourse?: true
+  contact?: true
   positionId?: true
   organizationId?: true
   createdAt?: true
@@ -91,6 +96,7 @@ export type CandidateCountAggregateInputType = {
   name?: true
   studentId?: true
   yearAndCourse?: true
+  contact?: true
   positionId?: true
   organizationId?: true
   createdAt?: true
@@ -176,6 +182,7 @@ export type CandidateGroupByOutputType = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   positionId: string | null
   organizationId: string
   createdAt: Date
@@ -209,6 +216,7 @@ export type CandidateWhereInput = {
   name?: Prisma.StringFilter<"Candidate"> | string
   studentId?: Prisma.StringFilter<"Candidate"> | string
   yearAndCourse?: Prisma.StringFilter<"Candidate"> | string
+  contact?: Prisma.StringFilter<"Candidate"> | string
   positionId?: Prisma.StringNullableFilter<"Candidate"> | string | null
   organizationId?: Prisma.StringFilter<"Candidate"> | string
   createdAt?: Prisma.DateTimeFilter<"Candidate"> | Date | string
@@ -224,6 +232,7 @@ export type CandidateOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   yearAndCourse?: Prisma.SortOrder
+  contact?: Prisma.SortOrder
   positionId?: Prisma.SortOrderInput | Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -242,6 +251,7 @@ export type CandidateWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Candidate"> | string
   studentId?: Prisma.StringFilter<"Candidate"> | string
   yearAndCourse?: Prisma.StringFilter<"Candidate"> | string
+  contact?: Prisma.StringFilter<"Candidate"> | string
   positionId?: Prisma.StringNullableFilter<"Candidate"> | string | null
   organizationId?: Prisma.StringFilter<"Candidate"> | string
   createdAt?: Prisma.DateTimeFilter<"Candidate"> | Date | string
@@ -257,6 +267,7 @@ export type CandidateOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   yearAndCourse?: Prisma.SortOrder
+  contact?: Prisma.SortOrder
   positionId?: Prisma.SortOrderInput | Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -275,6 +286,7 @@ export type CandidateScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Candidate"> | string
   studentId?: Prisma.StringWithAggregatesFilter<"Candidate"> | string
   yearAndCourse?: Prisma.StringWithAggregatesFilter<"Candidate"> | string
+  contact?: Prisma.StringWithAggregatesFilter<"Candidate"> | string
   positionId?: Prisma.StringNullableWithAggregatesFilter<"Candidate"> | string | null
   organizationId?: Prisma.StringWithAggregatesFilter<"Candidate"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Candidate"> | Date | string
@@ -287,6 +299,7 @@ export type CandidateCreateInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   createdAt?: Date | string
   updatedAt?: Date | string
   position?: Prisma.PositionCreateNestedOneWithoutCandidatesInput
@@ -300,6 +313,7 @@ export type CandidateUncheckedCreateInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   positionId?: string | null
   organizationId: string
   createdAt?: Date | string
@@ -313,6 +327,7 @@ export type CandidateUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   position?: Prisma.PositionUpdateOneWithoutCandidatesNestedInput
@@ -326,6 +341,7 @@ export type CandidateUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -339,6 +355,7 @@ export type CandidateCreateManyInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   positionId?: string | null
   organizationId: string
   createdAt?: Date | string
@@ -351,6 +368,7 @@ export type CandidateUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -361,6 +379,7 @@ export type CandidateUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -383,6 +402,7 @@ export type CandidateCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   yearAndCourse?: Prisma.SortOrder
+  contact?: Prisma.SortOrder
   positionId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -395,6 +415,7 @@ export type CandidateMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   yearAndCourse?: Prisma.SortOrder
+  contact?: Prisma.SortOrder
   positionId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -407,6 +428,7 @@ export type CandidateMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
   yearAndCourse?: Prisma.SortOrder
+  contact?: Prisma.SortOrder
   positionId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -522,6 +544,7 @@ export type CandidateCreateWithoutPositionInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutCandidatesInput
@@ -534,6 +557,7 @@ export type CandidateUncheckedCreateWithoutPositionInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   organizationId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -575,6 +599,7 @@ export type CandidateScalarWhereInput = {
   name?: Prisma.StringFilter<"Candidate"> | string
   studentId?: Prisma.StringFilter<"Candidate"> | string
   yearAndCourse?: Prisma.StringFilter<"Candidate"> | string
+  contact?: Prisma.StringFilter<"Candidate"> | string
   positionId?: Prisma.StringNullableFilter<"Candidate"> | string | null
   organizationId?: Prisma.StringFilter<"Candidate"> | string
   createdAt?: Prisma.DateTimeFilter<"Candidate"> | Date | string
@@ -587,6 +612,7 @@ export type CandidateCreateWithoutVoteInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   createdAt?: Date | string
   updatedAt?: Date | string
   position?: Prisma.PositionCreateNestedOneWithoutCandidatesInput
@@ -599,6 +625,7 @@ export type CandidateUncheckedCreateWithoutVoteInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   positionId?: string | null
   organizationId: string
   createdAt?: Date | string
@@ -627,6 +654,7 @@ export type CandidateUpdateWithoutVoteInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   position?: Prisma.PositionUpdateOneWithoutCandidatesNestedInput
@@ -639,6 +667,7 @@ export type CandidateUncheckedUpdateWithoutVoteInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -651,6 +680,7 @@ export type CandidateCreateWithoutOrganizationInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   createdAt?: Date | string
   updatedAt?: Date | string
   position?: Prisma.PositionCreateNestedOneWithoutCandidatesInput
@@ -663,6 +693,7 @@ export type CandidateUncheckedCreateWithoutOrganizationInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   positionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -701,6 +732,7 @@ export type CandidateCreateManyPositionInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   organizationId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -712,6 +744,7 @@ export type CandidateUpdateWithoutPositionInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutCandidatesNestedInput
@@ -724,6 +757,7 @@ export type CandidateUncheckedUpdateWithoutPositionInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -736,6 +770,7 @@ export type CandidateUncheckedUpdateManyWithoutPositionInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -747,6 +782,7 @@ export type CandidateCreateManyOrganizationInput = {
   name: string
   studentId: string
   yearAndCourse: string
+  contact: string
   positionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -758,6 +794,7 @@ export type CandidateUpdateWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   position?: Prisma.PositionUpdateOneWithoutCandidatesNestedInput
@@ -770,6 +807,7 @@ export type CandidateUncheckedUpdateWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -782,6 +820,7 @@ export type CandidateUncheckedUpdateManyWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   yearAndCourse?: Prisma.StringFieldUpdateOperationsInput | string
+  contact?: Prisma.StringFieldUpdateOperationsInput | string
   positionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -824,6 +863,7 @@ export type CandidateSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   name?: boolean
   studentId?: boolean
   yearAndCourse?: boolean
+  contact?: boolean
   positionId?: boolean
   organizationId?: boolean
   createdAt?: boolean
@@ -840,6 +880,7 @@ export type CandidateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   name?: boolean
   studentId?: boolean
   yearAndCourse?: boolean
+  contact?: boolean
   positionId?: boolean
   organizationId?: boolean
   createdAt?: boolean
@@ -854,6 +895,7 @@ export type CandidateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   name?: boolean
   studentId?: boolean
   yearAndCourse?: boolean
+  contact?: boolean
   positionId?: boolean
   organizationId?: boolean
   createdAt?: boolean
@@ -868,13 +910,14 @@ export type CandidateSelectScalar = {
   name?: boolean
   studentId?: boolean
   yearAndCourse?: boolean
+  contact?: boolean
   positionId?: boolean
   organizationId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CandidateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bio" | "name" | "studentId" | "yearAndCourse" | "positionId" | "organizationId" | "createdAt" | "updatedAt", ExtArgs["result"]["candidate"]>
+export type CandidateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bio" | "name" | "studentId" | "yearAndCourse" | "contact" | "positionId" | "organizationId" | "createdAt" | "updatedAt", ExtArgs["result"]["candidate"]>
 export type CandidateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   position?: boolean | Prisma.Candidate$positionArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -903,6 +946,7 @@ export type $CandidatePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     name: string
     studentId: string
     yearAndCourse: string
+    contact: string
     positionId: string | null
     organizationId: string
     createdAt: Date
@@ -1338,6 +1382,7 @@ export interface CandidateFieldRefs {
   readonly name: Prisma.FieldRef<"Candidate", 'String'>
   readonly studentId: Prisma.FieldRef<"Candidate", 'String'>
   readonly yearAndCourse: Prisma.FieldRef<"Candidate", 'String'>
+  readonly contact: Prisma.FieldRef<"Candidate", 'String'>
   readonly positionId: Prisma.FieldRef<"Candidate", 'String'>
   readonly organizationId: Prisma.FieldRef<"Candidate", 'String'>
   readonly createdAt: Prisma.FieldRef<"Candidate", 'DateTime'>

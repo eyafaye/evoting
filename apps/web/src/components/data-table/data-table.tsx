@@ -31,6 +31,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   children?: React.ReactNode;
   title?: string;
+  withSearch?: boolean;
 }
 
 export function DataTable<TData, TValue>({
@@ -38,6 +39,7 @@ export function DataTable<TData, TValue>({
   data,
   children,
   title,
+  withSearch = true,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -69,15 +71,17 @@ export function DataTable<TData, TValue>({
         {title}
       </h2> */}
       <div className="flex items-center gap-2">
-        <Input
-          placeholder="Filter emails..."
-          value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
-          onChange={(event) =>
-            table.getColumn("email")?.setFilterValue(event.target.value)
-          }
-          className="h-8 max-w-xs"
-          autoComplete="off"
-        />
+        {withSearch && (
+          <Input
+            placeholder="Filter emails..."
+            value={(table.getColumn("email")?.getFilterValue() as string) ?? ""}
+            onChange={(event) =>
+              table.getColumn("email")?.setFilterValue(event.target.value)
+            }
+            className="h-8 max-w-xs"
+            autoComplete="off"
+          />
+        )}
         <div className="ml-auto flex items-center gap-2">
           {/* <DataTableViewOptions table={table} /> */}
           {children}

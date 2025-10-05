@@ -40,6 +40,31 @@ export const candidateRouter = router({
 
         return users;
       }),
+    byOrganization: protectedProcedure
+      .input(
+        z.object({
+          organizationId: z.string().nullable(),
+        })
+      )
+      .query(async ({ input }) => {
+        const { organizationId } = input;
+
+        if (!organizationId) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Organization ID is required.",
+          });
+        }
+
+        return await prisma.candidate.findMany({
+          where: {
+            organizationId: organizationId,
+          },
+        });
+      }),
+    position: protectedProcedure.query(async () => {
+      return await prisma.position.findMany();
+    }),
   }),
 
   create: protectedProcedure
@@ -47,72 +72,63 @@ export const candidateRouter = router({
       z.object({
         name: z.string().min(1, "Candidate name is required"),
         bio: z.string().min(1, "Bio is required"),
-        positionId: z.string().min(1, "Position ID is required"),
-        userId: z.string().min(1, "User ID is required"),
+        yearAndCourse: z.string().min(1, "Year and course is required"),
+        studentId: z.string().min(1, "Student ID is required"),
+        contact: z.string().min(1, "Contact is required"),
+        organizationId: z.string().min(1, "Organization ID is required"),
       })
     )
     .mutation(async ({ input }) => {
-      const { name, bio, positionId, userId } = input;
+      const { name, bio, yearAndCourse, studentId, contact, organizationId } =
+        input;
 
-      const position = await prisma.position.findUnique({
-        where: { id: positionId },
-        include: { election: true },
-      });
+      // const position = await prisma.position.findUnique({
+      //   where: { id: positionId },
+      //   include: { election: true },
+      // });
 
-      if (!position) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Position not found",
-        });
-      }
+      // if (!position) {
+      //   throw new TRPCError({
+      //     code: "NOT_FOUND",
+      //     message: "Position not found",
+      //   });
+      // }
 
-      if (position.election.status !== "UPCOMING") {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message:
-            "Candidates can only be added before the election starts (UPCOMING).",
-        });
-      }
+      // if (position.election && position.election.status !== "UPCOMING") {
+      //   throw new TRPCError({
+      //     code: "BAD_REQUEST",
+      //     message:
+      //       "Candidates can only be added to positions linked to upcoming elections.",
+      //   });
+      // }
 
-      // Check if user exists
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-      });
+      // const existingCandidate = await prisma.candidate.findFirst({
+      //   where: {
+      //     studentId,
+      //     positionId,
+      //   },
+      // });
 
-      if (!user) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "User not found",
-        });
-      }
-
-      // Check if user is already a candidate for this position
-      const existingCandidate = await prisma.candidate.findFirst({
-        where: {
-          positionId,
-          userId,
-        },
-      });
-
-      if (existingCandidate) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "User is already a candidate for this position",
-        });
-      }
+      // if (existingCandidate) {
+      //   throw new TRPCError({
+      //     code: "BAD_REQUEST",
+      //     message: "This student is already a candidate for this position.",
+      //   });
+      // }
 
       const candidate = await prisma.candidate.create({
         data: {
+          name,
           bio,
-          positionId,
-          userId,
+          yearAndCourse,
+          studentId,
+          contact,
+          organizationId,
         },
         include: {
-          user: true,
           position: true,
         },
       });
-
       return candidate;
     }),
 
@@ -120,47 +136,53 @@ export const candidateRouter = router({
     .input(
       z.object({
         id: z.string().min(1, "Candidate ID is required"),
-        name: z.string().min(1, "Candidate name is required"),
-        bio: z.string().min(1, "Bio is required"),
+        name: z.string().min(1, "Candidate name is required").optional(),
+        bio: z.string().min(1, "Bio is required").optional(),
+        yearAndCourse: z
+          .string()
+          .min(1, "Year and course is required")
+          .optional(),
+        studentId: z.string().min(1, "Student ID is required").optional(),
+        contact: z.string().min(1, "Contact is required").optional(),
       })
     )
     .mutation(async ({ input }) => {
-      const { id, name, bio } = input;
-
-      const candidate = await prisma.candidate.findUnique({
-        where: { id },
-        include: {
-          position: {
-            include: {
-              election: true,
+      const { id, ...rest } = input;
+      try {
+        const candidate = await prisma.candidate.findUnique({
+          where: { id },
+          include: {
+            position: {
+              include: {
+                election: true,
+              },
             },
           },
-        },
-      });
+        });
 
-      if (!candidate) {
+        if (!candidate) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Candidate not found",
+          });
+        }
+
+        const updated = await prisma.candidate.update({
+          where: { id },
+          data: { ...rest },
+        });
+
+        return updated;
+      } catch (err) {
+        if (err instanceof TRPCError) {
+          throw err;
+        }
         throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Candidate not found",
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to update organization",
+          cause: err,
         });
       }
-
-      if (candidate.position.election.status !== "UPCOMING") {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message:
-            "Cannot update candidate once the election is active or completed",
-        });
-      }
-
-      const updated = await prisma.candidate.update({
-        where: { id },
-        data: {
-          bio,
-        },
-      });
-
-      return updated;
     }),
 
   delete: protectedProcedure

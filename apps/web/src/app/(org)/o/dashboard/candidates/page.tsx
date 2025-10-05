@@ -5,13 +5,21 @@ import { trpc } from "@/utils/trpc";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
+import { useOrgStore } from "@/hooks/use-org-store";
 import { DataTable } from "@/components/data-table/data-table";
 
-import CreateUserDialog from "./_components/create-user-dialog";
+import { columns } from "./_components/columns";
+import CreateCandidateDialog from "./_components/create-candidate-dialog";
 
 export default function Page() {
+  const { orgId } = useOrgStore();
   const { data, isLoading, isError } = useQuery(
-    trpc.user.get.all.queryOptions()
+    trpc.candidate.get.byOrganization.queryOptions(
+      { organizationId: orgId },
+      {
+        enabled: !!orgId,
+      }
+    )
   );
 
   if (isLoading) {
@@ -22,7 +30,7 @@ export default function Page() {
     );
   }
 
-  if (isError || !data) {
+  if (isError || !data || !orgId) {
     return (
       <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">
         <p className="text-destructive">Failed to load data</p>
@@ -38,8 +46,9 @@ export default function Page() {
 
   return (
     <div className="container w-full space-y-4">
-      <DataTable columns={columns} data={transformedData}>
-        <CreateUserDialog />
+      <h1 className="text-3xl font-semibold">Candidates</h1>
+      <DataTable columns={columns} data={transformedData} withSearch={false}>
+        <CreateCandidateDialog organizationId={orgId} />
       </DataTable>
     </div>
   );

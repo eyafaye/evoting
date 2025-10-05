@@ -11,11 +11,7 @@ export const electionRouter = router({
         include: {
           positions: {
             include: {
-              candidates: {
-                include: {
-                  user: true,
-                },
-              },
+              candidates: true,
             },
           },
         },
@@ -47,11 +43,7 @@ export const electionRouter = router({
           include: {
             positions: {
               include: {
-                candidates: {
-                  include: {
-                    user: true,
-                  },
-                },
+                candidates: true,
               },
             },
           },
@@ -85,7 +77,6 @@ export const electionRouter = router({
                   },
                   include: {
                     position: true,
-                    user: true,
                   },
                 },
               },
@@ -108,11 +99,7 @@ export const electionRouter = router({
             include: {
               positions: {
                 include: {
-                  candidates: {
-                    include: {
-                      user: true,
-                    },
-                  },
+                  candidates: true,
                 },
               },
               vote: {
@@ -161,7 +148,6 @@ export const electionRouter = router({
             userId: currentUserId,
           },
           include: {
-            position: true,
             candidate: true,
           },
         });
@@ -319,4 +305,90 @@ export const electionRouter = router({
         });
       }
     }),
+  position: router({
+    addCandidate: protectedProcedure
+      .input(
+        z.object({
+          candidateId: z.string().min(1, "Candidate ID is required").optional(),
+          positionId: z.string().min(1, "Position ID is required"),
+          electionId: z.string().min(1, "Election ID is required"),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const { candidateId, positionId, electionId } = input;
+        try {
+          if (!candidateId) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Candidate ID is required.",
+            });
+          }
+
+          const position = await prisma.position.findFirst({
+            where: {
+              id: positionId,
+              electionId,
+            },
+            include: { election: true },
+          });
+
+          if (!position) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message:
+                "Position not found or does not belong to the specified election.",
+            });
+          }
+
+          if (position.election.status !== "UPCOMING") {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message:
+                "Candidates can only be assigned to positions linked to upcoming elections.",
+            });
+          }
+
+          const candidate = await prisma.candidate.findUnique({
+            where: { id: candidateId },
+          });
+
+          if (!candidate) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Candidate not found.",
+            });
+          }
+
+          if (candidate.positionId === positionId) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Candidate is already assigned to this position.",
+            });
+          }
+
+          const updatedCandidate = await prisma.candidate.update({
+            where: { id: candidateId },
+            data: {
+              positionId,
+            },
+            include: {
+              position: {
+                include: { election: true },
+              },
+            },
+          });
+
+          return updatedCandidate;
+        } catch (err) {
+          if (err instanceof TRPCError) {
+            throw err;
+          }
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to update add candidate",
+            cause: err,
+          });
+        }
+      }),
+  }),
 });

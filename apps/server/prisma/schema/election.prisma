@@ -35,9 +35,10 @@ model Candidate {
   name          String
   studentId     String
   yearAndCourse String
+  contact       String
 
-  position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
-  positionId String
+  position   Position? @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  positionId String?
 
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   organizationId String
