@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ArrowLeft, Calendar, Loader2, MapPin, Users } from "lucide-react";
 
+import { useOrgStore } from "@/hooks/use-org-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,13 +17,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import Loader from "@/components/loader";
 
 import { getStatusColor } from "../_lib";
-import CreateCandidateDialog from "../../../candidates/_components/create-candidate-dialog";
 import AddCandidate from "./add-candidate";
 import DeleteCandidateButton from "./delete-candidate-button";
-import EditCandidateDialog from "./edit-candildate-dialog";
 
 interface PageProps {
   id: string;
@@ -31,6 +29,7 @@ interface PageProps {
 export default function Page({ id }: PageProps) {
   const router = useRouter();
 
+  const { orgId } = useOrgStore();
   const { data, isLoading, isError } = useQuery(
     trpc.election.get.id.queryOptions({ id })
   );
@@ -43,7 +42,7 @@ export default function Page({ id }: PageProps) {
     );
   }
 
-  if (isError || !data) {
+  if (isError || !data || !orgId) {
     return (
       <div className="text-muted-foreground flex flex-col items-center justify-center p-6 text-center">
         <div className="text-lg font-medium">No data found</div>
@@ -94,10 +93,10 @@ export default function Page({ id }: PageProps) {
               <Users className="h-4 w-4" />
               <span>{data.positions.length} positions</span>
             </div>
-            {/* <div className="flex items-center space-x-2 text-sm text-gray-600">
+            <div className="flex items-center space-x-2 text-sm text-gray-600">
               <Users className="h-4 w-4" />
               <span>{data.totalVotes} total votes</span>
-            </div> */}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -109,8 +108,14 @@ export default function Page({ id }: PageProps) {
           <Card key={position.id}>
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">{position.name}</CardTitle>
-                <AddCandidate position={position} electionId={id} />
+                <CardTitle className="text-lg capitalize">
+                  {position.name}
+                </CardTitle>
+                <AddCandidate
+                  position={position}
+                  electionId={id}
+                  orgId={orgId}
+                />
               </div>
             </CardHeader>
             <CardContent>
@@ -156,8 +161,14 @@ export default function Page({ id }: PageProps) {
                         )} */}
                       </div>
                       <div className="flex space-x-2">
-                        <EditCandidateDialog data={candidate} />
-                        <DeleteCandidateButton id={candidate.id} />
+                        {candidate.positionId && (
+                          <DeleteCandidateButton
+                            id={candidate.id}
+                            electionId={id}
+                            positionId={candidate.positionId}
+                            orgId={orgId}
+                          />
+                        )}
                       </div>
                     </div>
                   ))}

@@ -6,7 +6,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, XIcon } from "lucide-react";
 import { toast } from "sonner";
 
-import { useOrgStore } from "@/hooks/use-org-store";
 import { Button } from "@/components/ui/button";
 import {
   Combobox,
@@ -42,23 +41,31 @@ import type {
 
 interface AddCandidateProps {
   electionId: string;
-  position: Position;
+  position: Position & {
+    candidates: Array<
+      Omit<Candidate, "createdAt" | "updatedAt"> & {
+        createdAt: string;
+        updatedAt: string;
+      }
+    >;
+  };
+  orgId: string;
 }
 
 export default function AddCandidate({
   electionId,
   position,
+  orgId,
 }: AddCandidateProps) {
   const qc = useQueryClient();
-  const { orgId } = useOrgStore();
   const [value, setValue] = React.useState<Candidate | null>(null);
   const [open, setOpen] = React.useState(false);
 
-  const { data, isLoading, isError } = useQuery(
+  const { data, isLoading, isRefetching, isError } = useQuery(
     trpc.candidate.get.byOrganization.queryOptions(
       { organizationId: orgId },
       {
-        enabled: !!orgId && open,
+        enabled: !!orgId,
       }
     )
   );
@@ -88,7 +95,7 @@ export default function AddCandidate({
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
-          {isLoading ? (
+          {isLoading || isRefetching ? (
             <div className="mx-auto grid h-80 w-full place-items-center">
               <Loader2 className="text-primary animate-spin" />
             </div>
@@ -139,11 +146,33 @@ export default function AddCandidate({
                 <ComboboxContent sideOffset={6}>
                   <ComboboxEmpty>No candidates found.</ComboboxEmpty>
                   <ComboboxList>
-                    {(item: Candidate) => (
-                      <ComboboxItem key={item.id} value={item}>
-                        {item.name}
-                      </ComboboxItem>
-                    )}
+                    {(item: Candidate) => {
+                      const isAlreadyInElection = position.candidates.some(
+                        (c) => c.id === item.id
+                      );
+
+                      return (
+                        <ComboboxItem
+                          key={item.id}
+                          value={item}
+                          disabled={isAlreadyInElection}
+                          className={
+                            isAlreadyInElection
+                              ? "cursor-not-allowed opacity-50"
+                              : ""
+                          }
+                        >
+                          <div className="flex w-full justify-between">
+                            <span>{item.name}</span>
+                            {isAlreadyInElection && (
+                              <span className="text-muted-foreground text-xs">
+                                Already added
+                              </span>
+                            )}
+                          </div>
+                        </ComboboxItem>
+                      );
+                    }}
                   </ComboboxList>
                 </ComboboxContent>
               </Combobox>
@@ -165,6 +194,11 @@ export default function AddCandidate({
                     qc.invalidateQueries({
                       queryKey: trpc.election.get.id.queryKey({
                         id: electionId,
+                      }),
+                    });
+                    qc.invalidateQueries({
+                      queryKey: trpc.election.get.byOrganization.queryKey({
+                        organizationId: orgId,
                       }),
                     });
                     setOpen(false);

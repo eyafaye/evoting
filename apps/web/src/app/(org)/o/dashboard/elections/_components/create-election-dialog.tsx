@@ -68,7 +68,9 @@ export function CreateElectionDialog({ orgId }: CreateElectionDialogProps) {
         {
           onSuccess: () => {
             qc.invalidateQueries({
-              queryKey: trpc.election.get.all.queryKey(),
+              queryKey: trpc.election.get.byOrganization.queryKey({
+                organizationId: orgId,
+              }),
             });
             form.reset();
             setIsCreateDialogOpen(false);
@@ -125,9 +127,11 @@ export function CreateElectionDialog({ orgId }: CreateElectionDialogProps) {
                       onChange={(e) => field.handleChange(e.target.value)}
                       disabled={isSubmitting}
                     />
-                    {field.state.meta.errors.map((error) => (
-                      <p key={error?.message} className="text-destructive">
-                        {error?.message}
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
                       </p>
                     ))}
                   </div>
@@ -149,12 +153,11 @@ export function CreateElectionDialog({ orgId }: CreateElectionDialogProps) {
                       onChange={(e) => field.handleChange(e.target.value)}
                       disabled={isSubmitting}
                     />
-                    {field.state.meta.errors.map((error) => (
-                      <p
-                        key={error?.message}
-                        className="text-destructive text-sm"
-                      >
-                        {error?.message}
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
                       </p>
                     ))}
                   </div>
@@ -224,12 +227,14 @@ export function CreateElectionDialog({ orgId }: CreateElectionDialogProps) {
                           value={field.state.value}
                         />
 
-                        {field.state.meta.errors.map((error) => (
+                        {field.state.meta.errors.map((error, index) => (
                           <p
-                            key={error?.message}
-                            className="text-destructive text-sm"
+                            key={index}
+                            className="text-destructive -mt-2 text-xs"
                           >
-                            {error?.message}
+                            {typeof error === "object" && error !== null
+                              ? error.message
+                              : String(error)}
                           </p>
                         ))}
                       </div>
@@ -300,12 +305,14 @@ export function CreateElectionDialog({ orgId }: CreateElectionDialogProps) {
                           value={field.state.value}
                         />
 
-                        {field.state.meta.errors.map((error) => (
+                        {field.state.meta.errors.map((error, index) => (
                           <p
-                            key={error?.message}
-                            className="text-destructive text-sm"
+                            key={index}
+                            className="text-destructive -mt-2 text-xs"
                           >
-                            {error?.message}
+                            {typeof error === "object" && error !== null
+                              ? error.message
+                              : String(error)}
                           </p>
                         ))}
                       </div>
@@ -365,12 +372,11 @@ export function CreateElectionDialog({ orgId }: CreateElectionDialogProps) {
                         </ComboboxList>
                       </ComboboxContent>
                     </Combobox>
-                    {field.state.meta.errors.map((error) => (
-                      <p
-                        key={error?.message}
-                        className="text-destructive text-sm"
-                      >
-                        {error?.message}
+                    {field.state.meta.errors.map((error, index) => (
+                      <p key={index} className="text-destructive -mt-2 text-xs">
+                        {typeof error === "object" && error !== null
+                          ? error.message
+                          : String(error)}
                       </p>
                     ))}
                   </div>
@@ -385,7 +391,7 @@ export function CreateElectionDialog({ orgId }: CreateElectionDialogProps) {
                 <Button
                   type="submit"
                   variant="outline"
-                  disabled={state.isSubmitting}
+                  disabled={state.isSubmitting || form.state.isPristine}
                 >
                   Create Election
                 </Button>

@@ -8,14 +8,23 @@ import { Button } from "@/components/ui/button";
 
 interface DeleteCandidateButton {
   id: string;
+  electionId: string;
+  positionId: string;
+  orgId: string;
 }
 
-export default function DeleteCandidateButton({ id }: DeleteCandidateButton) {
+export default function DeleteCandidateButton({
+  id,
+  electionId,
+  positionId,
+  orgId,
+}: DeleteCandidateButton) {
   const qc = useQueryClient();
 
   const { mutateAsync, isPending } = useMutation(
-    trpc.candidate.delete.mutationOptions()
+    trpc.candidate.delete.removeCandidate.mutationOptions()
   );
+
   return (
     <Button
       variant="outline"
@@ -24,14 +33,20 @@ export default function DeleteCandidateButton({ id }: DeleteCandidateButton) {
       onClick={async () => {
         mutateAsync(
           {
-            id,
+            candidateId: id,
+            positionId: positionId,
           },
           {
             onSuccess: () => {
               qc.invalidateQueries({
-                queryKey: trpc.election.get.id.queryKey(),
+                queryKey: trpc.election.get.id.queryKey({ id: electionId }),
               });
-              toast.success("Candidate deleted successfully");
+              qc.invalidateQueries({
+                queryKey: trpc.election.get.byOrganization.queryKey({
+                  organizationId: orgId,
+                }),
+              });
+              toast.success("Candidate removed successfully");
             },
             onError: (error) => {
               console.error(error);

@@ -270,33 +270,49 @@ export const electionRouter = router({
       })
     )
     .mutation(async ({ input }) => {
+      const { id, positions, ...rest } = input;
       try {
-        return await prisma.election.update({
-          where: { id: input.id },
+        const existing = await prisma.position.findMany({
+          where: { electionId: id },
+        });
+
+        const existingNames = existing.map((p) => p.name);
+        const incomingNames = positions ?? [];
+
+        const toDelete = existing
+          .filter((p) => !incomingNames.includes(p.name))
+          .map((p) => p.id);
+
+        const toCreate = incomingNames.filter(
+          (name) => !existingNames.includes(name)
+        );
+
+        const updatedElection = await prisma.election.update({
+          where: { id },
           data: {
-            ...(input.title && { title: input.title }),
-            ...(input.description && { description: input.description }),
-            ...(input.startDate && { startDate: input.startDate }),
-            ...(input.endDate && { endDate: input.endDate }),
-            ...(input.status && { status: input.status }),
-            ...(input.positions && {
+            ...(rest.title && { title: rest.title }),
+            ...(rest.description && { description: rest.description }),
+            ...(rest.startDate && { startDate: rest.startDate }),
+            ...(rest.endDate && { endDate: rest.endDate }),
+            ...(rest.status && { status: rest.status }),
+            ...(rest.organizationId && {
+              organization: { connect: { id: rest.organizationId } },
+            }),
+            ...(positions && {
               positions: {
-                deleteMany: {},
-                create: input.positions.map((pos) => ({
-                  name: pos,
-                })),
+                deleteMany: {
+                  id: { in: toDelete },
+                },
+                create: toCreate.map((name) => ({ name })),
               },
             }),
-            organization: {
-              connect: {
-                id: input.organizationId,
-              },
-            },
           },
           include: {
             positions: true,
           },
         });
+
+        return updatedElection;
       } catch (err) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",

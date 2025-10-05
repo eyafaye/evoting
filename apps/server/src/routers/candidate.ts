@@ -185,39 +185,89 @@ export const candidateRouter = router({
       }
     }),
 
-  delete: protectedProcedure
-    .input(z.object({ id: z.string().min(1, "Candidate ID is required") }))
-    .mutation(async ({ input }) => {
-      const { id } = input;
+  delete: router({
+    id: protectedProcedure
+      .input(z.object({ id: z.string().min(1, "Candidate ID is required") }))
+      .mutation(async ({ input }) => {
+        const { id } = input;
 
-      const candidate = await prisma.candidate.findUnique({
-        where: { id },
-        include: {
-          position: {
-            include: { election: true },
+        const candidate = await prisma.candidate.findUnique({
+          where: { id },
+          include: {
+            position: {
+              include: { election: true },
+            },
           },
-        },
-      });
-
-      if (!candidate) {
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "Candidate not found",
         });
-      }
 
-      if (candidate.position.election.status !== "UPCOMING") {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message:
-            "Cannot delete candidate once the election is active or completed",
+        if (!candidate) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Candidate not found",
+          });
+        }
+
+        if (candidate.position?.election.status !== "UPCOMING") {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message:
+              "Cannot delete candidate once the election is active or completed",
+          });
+        }
+
+        await prisma.candidate.delete({
+          where: { id },
         });
-      }
 
-      await prisma.candidate.delete({
-        where: { id },
-      });
+        return { success: true };
+      }),
+    removeCandidate: protectedProcedure
+      .input(
+        z.object({
+          positionId: z.string(),
+          candidateId: z.string(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const { positionId, candidateId } = input;
 
-      return { success: true };
-    }),
+        const candidate = await prisma.candidate.findUnique({
+          where: { id: candidateId },
+          include: {
+            position: {
+              include: { election: true },
+            },
+          },
+        });
+
+        if (!candidate) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Candidate not found",
+          });
+        }
+
+        if (candidate.position?.election.status !== "UPCOMING") {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message:
+              "Cannot delete candidate once the election is active or completed",
+          });
+        }
+
+        const updatedPosition = await prisma.position.update({
+          where: { id: positionId },
+          data: {
+            candidates: {
+              disconnect: { id: candidateId },
+            },
+          },
+          include: {
+            candidates: true,
+          },
+        });
+
+        return updatedPosition;
+      }),
+  }),
 });

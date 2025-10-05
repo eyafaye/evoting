@@ -165,7 +165,7 @@ export default function CreateOrgDialog() {
                 <Button
                   type="submit"
                   variant="outline"
-                  disabled={state.isSubmitting}
+                  disabled={state.isSubmitting || form.state.isPristine}
                 >
                   Create Organization
                 </Button>
