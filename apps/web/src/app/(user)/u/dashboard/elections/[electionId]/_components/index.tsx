@@ -9,6 +9,7 @@ import { AlertCircle, ArrowLeft, Loader2, Vote } from "lucide-react";
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
+import { useOrgStore } from "@/hooks/use-org-store";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ interface PageProps {
 export default function Page({ id }: PageProps) {
   const qc = useQueryClient();
   const router = useRouter();
+  const { orgId } = useOrgStore();
   const { data: session, isPending } = authClient.useSession();
   const [selectedCandidates, setSelectedCandidates] = useState<
     Record<string, string>
@@ -72,7 +74,7 @@ export default function Page({ id }: PageProps) {
             queryKey: trpc.election.get.id.queryKey(),
           });
           toast.success("Vote submitted successfully!");
-          router.push("/u/dashboard/vote");
+          router.push("/u/dashboard/elections");
         },
         onError: (error: any) => {
           toast.error(error.message || "Failed to submit vote");
@@ -91,7 +93,7 @@ export default function Page({ id }: PageProps) {
     return <Loader />;
   }
 
-  if (!election) {
+  if (!election || election.organizationId !== orgId) {
     return (
       <div className="text-muted-foreground flex flex-col items-center justify-center p-6 text-center">
         <div className="text-lg font-medium">No data found</div>
@@ -128,8 +130,7 @@ export default function Page({ id }: PageProps) {
   const now = new Date();
   const endDate = new Date(election.endDate);
   const startDate = new Date(election.startDate);
-  const isElectionActive =
-    election.status === "ACTIVE" && now >= startDate && now <= endDate;
+  const isElectionActive = election.status === "ACTIVE";
 
   if (!isElectionActive) {
     const isUpcoming = election.status === "UPCOMING" || now < startDate;
@@ -218,7 +219,7 @@ export default function Page({ id }: PageProps) {
             </div>
           </div>
           <Button
-            onClick={() => router.push("/u/dashboard/vote")}
+            onClick={() => router.push("/u/dashboard/elections")}
             className="bg-blue-600 hover:bg-blue-700"
           >
             View All Elections
@@ -278,7 +279,7 @@ export default function Page({ id }: PageProps) {
             </div>
           </div>
           <Button
-            onClick={() => router.push("/u/dashboard/vote")}
+            onClick={() => router.push("/u/dashboard/elections")}
             className="bg-blue-600 hover:bg-blue-700"
           >
             View All Elections

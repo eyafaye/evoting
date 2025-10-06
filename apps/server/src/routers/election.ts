@@ -84,52 +84,67 @@ export const electionRouter = router({
           },
         });
       }),
-    slug: router({
-      user: protectedProcedure
-        .input(
-          z.object({
-            userId: z.string().optional(),
-          })
-        )
-        .query(async ({ input, ctx }) => {
-          const { userId } = input;
-          const currentUserId = userId || ctx.session.user.id;
+    byUserOrganization: protectedProcedure
+      .input(
+        z.object({
+          userId: z.string().optional(),
+          organizationId: z.string().nullable(),
+        })
+      )
+      .query(async ({ input, ctx }) => {
+        const { userId, organizationId } = input;
 
-          const elections = await prisma.election.findMany({
-            include: {
-              positions: {
-                include: {
-                  candidates: true,
-                },
-              },
-              vote: {
-                where: {
-                  userId: currentUserId,
-                },
+        if (!userId) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "User ID is required.",
+          });
+        }
+
+        if (!organizationId) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Organization ID is required.",
+          });
+        }
+
+        const elections = await prisma.election.findMany({
+          where: {
+            organizationId: organizationId,
+          },
+          include: {
+            positions: {
+              include: {
+                candidates: true,
               },
             },
-            orderBy: {
-              createdAt: "desc",
+            vote: {
+              where: {
+                userId: userId,
+              },
             },
-          });
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+        });
 
-          // Now compute for each election whether user voted for all positions
-          const electionsWithVotedAll = elections.map((e) => {
-            const positionCount = e.positions.length;
-            // Get unique positionIds from votes in this election for this user
-            const votedPositionIds = new Set(e.vote.map((v) => v.positionId));
-            const votedCount = votedPositionIds.size;
+        // Now compute for each election whether user voted for all positions
+        const electionsWithVotedAll = elections.map((e) => {
+          const positionCount = e.positions.length;
+          // Get unique positionIds from votes in this election for this user
+          const votedPositionIds = new Set(e.vote.map((v) => v.positionId));
+          const votedCount = votedPositionIds.size;
 
-            return {
-              ...e,
-              hasVotedAllPositions: votedCount === positionCount,
-              hasVoted: votedCount > 0,
-            };
-          });
+          return {
+            ...e,
+            hasVotedAllPositions: votedCount === positionCount,
+            hasVoted: votedCount > 0,
+          };
+        });
 
-          return electionsWithVotedAll;
-        }),
-    }),
+        return electionsWithVotedAll;
+      }),
     hasUserVoted: protectedProcedure
       .input(
         z.object({

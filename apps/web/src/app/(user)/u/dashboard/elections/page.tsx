@@ -3,31 +3,37 @@
 import React from "react";
 import { trpc } from "@/utils/trpc";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
+import { useOrgStore } from "@/hooks/use-org-store";
 import { Card, CardContent } from "@/components/ui/card";
-import Loader from "@/components/loader";
 
 import { ElectionCard } from "./_components/election-card";
 
 export default function VotePage() {
-  const qc = useQueryClient();
   const { data: session, isPending, error } = authClient.useSession();
+  const qc = useQueryClient();
+  const { orgId } = useOrgStore();
 
   const { data, isLoading, isError } = useQuery(
-    trpc.election.get.slug.user.queryOptions(
+    trpc.election.get.byUserOrganization.queryOptions(
+      { organizationId: orgId, userId: session?.user.id },
       {
-        userId: session?.user.id,
-      },
-      {
-        enabled: session !== null,
+        enabled: !!orgId && !isPending && !!session?.user.id,
       }
     )
   );
 
-  if (isLoading || isPending) return <Loader />;
+  if (isLoading) {
+    return (
+      <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">
+        <Loader2 className="text-primary animate-spin" />
+      </div>
+    );
+  }
 
-  if (isError || error || !data) {
+  if (isError || !data || error) {
     return (
       <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">
         <p className="text-destructive">Failed to load data</p>

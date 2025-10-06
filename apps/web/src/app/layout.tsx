@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "election-ms",
-  description: "election-ms",
+  title: "EBoto",
+  description: "EBoto",
 };
 
 export default function RootLayout({

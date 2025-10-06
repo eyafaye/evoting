@@ -60,10 +60,7 @@ export default function Page() {
   // Prepare chart data (votes per election)
   const chartData = data.recentElections.map((e) => ({
     name: e.title,
-    votes: e.positions.reduce(
-      (acc, pos) => acc + pos.candidates.reduce((a, c) => a + c.vote.length, 0),
-      0
-    ),
+    votes: e.totalVotes,
   }));
 
   return (
@@ -140,10 +137,10 @@ export default function Page() {
             {data.recentElections.map((e) => (
               <div
                 key={e.id}
-                className="rounded-md border p-2 flex flex-col gap-1"
+                className="flex flex-col gap-1 rounded-md border p-2"
               >
                 <p className="font-medium">{e.title}</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   {e.status} • {e.organization.shortName}
                 </p>
               </div>

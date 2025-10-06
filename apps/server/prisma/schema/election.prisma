@@ -25,6 +25,7 @@ model Position {
   electionId String
 
   candidates Candidate[]
+  vote       Vote[]
 
   @@map("position")
 }
@@ -60,12 +61,14 @@ model Vote {
   id          String    @id @default(cuid()) @map("_id")
   election    Election  @relation(fields: [electionId], references: [id], onDelete: Cascade)
   electionId  String
+  position    Position  @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  positionId  String
   candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   candidateId String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId      String
   createdAt   DateTime  @default(now())
 
-  @@unique([electionId, userId])
+  @@unique([positionId, userId])
   @@map("vote")
 }

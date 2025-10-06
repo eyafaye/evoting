@@ -3,13 +3,11 @@
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
-import Header, { type Links } from "@/components/header";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import Loader from "@/components/loader";
 
-const links: Links = [
-  { href: "/u/dashboard/vote", label: "Vote" },
-  { href: "#", label: "Results" },
-];
+import UserHeader from "./_components/user-header";
+import { UserSidebar } from "./_components/user-sidebar";
 
 export default function DashboardLayout({
   children,
@@ -22,10 +20,16 @@ export default function DashboardLayout({
   if (isPending) return <Loader />;
 
   if (!session || session.user.role !== "user") return router.push("/login");
+
   return (
-    <main>
-      <Header links={links} />
-      <div className="flex items-center justify-center p-6">{children}</div>
-    </main>
+    <SidebarProvider>
+      <UserSidebar />
+      <SidebarInset>
+        <UserHeader />
+        <div className="flex max-h-[calc(100vh_-_56px)] flex-1 flex-col items-center gap-4 overflow-y-auto p-6">
+          {children}
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

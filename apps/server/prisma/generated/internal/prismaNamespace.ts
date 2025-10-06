@@ -1382,6 +1382,7 @@ export type CandidateScalarFieldEnum = (typeof CandidateScalarFieldEnum)[keyof t
 export const VoteScalarFieldEnum = {
   id: 'id',
   electionId: 'electionId',
+  positionId: 'positionId',
   candidateId: 'candidateId',
   userId: 'userId',
   createdAt: 'createdAt'

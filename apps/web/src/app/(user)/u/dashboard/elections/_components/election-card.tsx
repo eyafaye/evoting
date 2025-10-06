@@ -24,7 +24,7 @@ interface ElectionCardProps {
     Election,
     "createdAt" | "updatedAt" | "startDate" | "endDate"
   > & {
-    positions: Position[];
+    positions: Array<Position>;
     startDate: string;
     endDate: string;
     createdAt: string;
@@ -116,7 +116,7 @@ export function ElectionCard({ election }: ElectionCardProps) {
 
           {election.status === "ACTIVE" && (
             <Button variant="default" asChild>
-              <Link href={`/u/dashboard/vote/${election.id}`}>
+              <Link href={`/u/dashboard/elections/${election.id}`}>
                 {election.hasVotedAllPositions ? "View Vote" : "Vote Now"}
               </Link>
             </Button>

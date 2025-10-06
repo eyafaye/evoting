@@ -142,7 +142,10 @@ export default function ElectionsPage() {
                           {
                             onSuccess: () => {
                               qc.invalidateQueries({
-                                queryKey: trpc.election.get.all.queryKey(),
+                                queryKey:
+                                  trpc.election.get.byOrganization.queryKey({
+                                    organizationId: orgId,
+                                  }),
                               });
                               toast.success("Election updated successfully");
                             },
@@ -173,7 +176,10 @@ export default function ElectionsPage() {
                           {
                             onSuccess: () => {
                               qc.invalidateQueries({
-                                queryKey: trpc.election.get.all.queryKey(),
+                                queryKey:
+                                  trpc.election.get.byOrganization.queryKey({
+                                    organizationId: orgId,
+                                  }),
                               });
                               toast.success("Election updated successfully");
                             },
@@ -219,7 +225,10 @@ export default function ElectionsPage() {
                         {
                           onSuccess: () => {
                             qc.invalidateQueries({
-                              queryKey: trpc.election.get.all.queryKey(),
+                              queryKey:
+                                trpc.election.get.byOrganization.queryKey({
+                                  organizationId: orgId,
+                                }),
                             });
                             toast.success("Election deleted successfully");
                           },

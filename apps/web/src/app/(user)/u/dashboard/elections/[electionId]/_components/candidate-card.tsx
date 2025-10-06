@@ -10,8 +10,7 @@ import type {
 } from "../../../../../../../../../server/prisma/generated/client";
 
 type CandidateWithStringDates = Omit<Candidate, "createdAt" | "updatedAt"> & {
-  position: Position;
-  user: User;
+  position: Position | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -22,7 +21,11 @@ interface CandidateCardProps {
   disabled?: boolean;
 }
 
-export function CandidateCard({ candidate, isSelected = false, disabled = false }: CandidateCardProps) {
+export function CandidateCard({
+  candidate,
+  isSelected = false,
+  disabled = false,
+}: CandidateCardProps) {
   return (
     <div
       key={candidate.id}
@@ -30,18 +33,18 @@ export function CandidateCard({ candidate, isSelected = false, disabled = false 
         isSelected
           ? "border-blue-500 bg-blue-50"
           : "border-gray-200 hover:border-gray-300"
-      } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+      } ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
     >
       <div className="flex items-start space-x-4">
         <div className="flex min-w-0 items-center space-x-3">
           <RadioGroupItem
             value={candidate.id}
-            id={`${candidate.position.name}-${candidate.id}`}
+            id={`${candidate.position?.name}-${candidate.id}`}
             className="h-6 w-6 border-2 border-gray-400"
           />
           <div className="flex-1">
             <Label
-              htmlFor={`${candidate.position.name}-${candidate.id}`}
+              htmlFor={`${candidate.position?.name}-${candidate.id}`}
               className="cursor-pointer"
             >
               <div className="space-y-2">
@@ -49,30 +52,16 @@ export function CandidateCard({ candidate, isSelected = false, disabled = false 
                   <h4 className="text-lg font-bold tracking-wide text-gray-900 uppercase">
                     {candidate.name}
                   </h4>
-                  {candidate.party && (
-                    <p className="text-sm font-medium text-gray-600">
-                      {candidate.party}
-                    </p>
-                  )}
-                  <p className="text-sm text-gray-700 mt-2">
-                    {candidate.bio}
-                  </p>
+                  <p className="mt-2 text-sm text-gray-700">{candidate.bio}</p>
                 </div>
-                {candidate.user && (
-                  <div className="text-sm text-gray-700 mt-2">
-                    <p><span className="font-medium">Student Info:</span></p>
-                    <p>Email: {candidate.user.email}</p>
-                    {candidate.user.schoolId && (
-                      <p>School ID: {candidate.user.schoolId}</p>
-                    )}
-                    {candidate.user.year && (
-                      <p>Year: {candidate.user.year}</p>
-                    )}
-                    {candidate.user.section && (
-                      <p>Section: {candidate.user.section}</p>
-                    )}
-                  </div>
-                )}
+                <div className="mt-2 text-sm text-gray-700">
+                  <p>
+                    <span className="font-medium">Candidate Info:</span>
+                  </p>
+                  <p>Email: {candidate.name}</p>
+                  <p>School ID: {candidate.studentId}</p>
+                  <p>Year: {candidate.yearAndCourse}</p>
+                </div>
               </div>
             </Label>
           </div>

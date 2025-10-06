@@ -79,6 +79,12 @@ function OrganizationDetails({ data }: OrganizationDetailsProps) {
     [defaultOrgId, data]
   );
 
+  React.useEffect(() => {
+    if (!orgId && data.length > 0) {
+      setOrgId(data[0].id);
+    }
+  }, [orgId, data, setOrgId]);
+
   return (
     <div className="grid grid-cols-2 gap-3">
       <Card className="col-span-2">
