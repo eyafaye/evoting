@@ -26,7 +26,6 @@ export function LoginForm() {
         },
         {
           onSuccess: (data) => {
-            console.log(data);
             router.refresh();
           },
           onError: (error) => {

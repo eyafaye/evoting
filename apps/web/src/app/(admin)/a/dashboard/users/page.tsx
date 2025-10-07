@@ -35,6 +35,7 @@ export default function Page() {
     ...user,
     createdAt: new Date(user.createdAt),
     updatedAt: new Date(user.updatedAt),
+    banExpires: user.banExpires ? new Date(user.banExpires) : null,
   }));
 
   return (

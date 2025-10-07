@@ -58,11 +58,7 @@ export default function Page({ id }: PageProps) {
   }
 
   const transformedData = data.candidates.map((candidate) => ({
-    userId: candidate.userId,
-    name: candidate.user.name,
-    email: candidate.user.email,
-    bio: candidate.bio,
-    position: candidate.position.name,
+    ...candidate,
     createdAt: new Date(candidate.createdAt),
     updatedAt: new Date(candidate.updatedAt),
   }));

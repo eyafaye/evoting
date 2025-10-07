@@ -102,10 +102,6 @@ export default function ElectionsPage() {
                   <Settings className="h-4 w-4" />
                   <span>{election.positions.length} positions</span>
                 </div>
-                <div className="flex items-center space-x-2 text-gray-600">
-                  <BarChart3 className="h-4 w-4" />
-                  {/* <span>{election.candidates} candidates</span> */}
-                </div>
               </div>
 
               <div className="mt-4">

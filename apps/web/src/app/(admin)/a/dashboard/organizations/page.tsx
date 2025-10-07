@@ -25,10 +25,6 @@ export default function OrganizationsPage() {
     trpc.organization.get.all.queryOptions()
   );
 
-  const { mutateAsync, isPending } = useMutation(
-    trpc.organization.update.mutationOptions()
-  );
-
   if (isLoading) {
     return (
       <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">

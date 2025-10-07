@@ -5,41 +5,6 @@ import { protectedProcedure, router } from "../lib/trpc";
 
 export const candidateRouter = router({
   get: router({
-    availableUsers: protectedProcedure
-      .input(
-        z.object({
-          positionId: z.string().min(1, "Position ID is required"),
-        })
-      )
-      .query(async ({ input }) => {
-        const { positionId } = input;
-
-        // Get all users who are not already candidates for this position
-        const users = await prisma.user.findMany({
-          where: {
-            NOT: {
-              candidates: {
-                some: {
-                  positionId,
-                },
-              },
-            },
-          },
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            schoolId: true,
-            year: true,
-            section: true,
-          },
-          orderBy: {
-            name: "asc",
-          },
-        });
-
-        return users;
-      }),
     byOrganization: protectedProcedure
       .input(
         z.object({
@@ -59,6 +24,9 @@ export const candidateRouter = router({
         return await prisma.candidate.findMany({
           where: {
             organizationId: organizationId,
+          },
+          orderBy: {
+            createdAt: "desc",
           },
         });
       }),

@@ -7,6 +7,11 @@ export const userRouter = router({
   get: router({
     all: protectedProcedure.query(async () => {
       return await prisma.user.findMany({
+        where: {
+          role: {
+            not: "admin",
+          },
+        },
         orderBy: {
           createdAt: "desc",
         },

@@ -44,8 +44,8 @@ export function AdminSidebar() {
               <Link href="/a/dashboard">
                 <div className="bg-background flex aspect-square size-8 items-center justify-center rounded-full p-1">
                   <Image
-                    src="/images/ustp-logo.png"
-                    alt="USTP"
+                    src="/images/logo.png"
+                    alt="Logo"
                     width={32}
                     height={32}
                   />

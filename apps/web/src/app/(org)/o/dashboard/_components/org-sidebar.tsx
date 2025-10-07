@@ -5,6 +5,7 @@ import {
   BarChart3Icon,
   BoxIcon,
   BuildingIcon,
+  ChartArea,
   HomeIcon,
   Users,
   UsersIcon,
@@ -27,6 +28,7 @@ const items: Links = [
   { url: "/o/dashboard", title: "Dashboard", icon: HomeIcon },
   { url: "/o/dashboard/elections", title: "Elections", icon: BoxIcon },
   { url: "/o/dashboard/candidates", title: "Candidates", icon: Users },
+  { url: "/o/dashboard/results", title: "Results", icon: ChartArea },
 ];
 
 export function OrgSidebar() {
@@ -39,8 +41,8 @@ export function OrgSidebar() {
               <Link href="/a/dashboard">
                 <div className="bg-background flex aspect-square size-8 items-center justify-center rounded-full p-1">
                   <Image
-                    src="/images/ustp-logo.png"
-                    alt="USTP"
+                    src="/images/logo.png"
+                    alt="Logo"
                     width={32}
                     height={32}
                   />

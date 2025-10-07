@@ -71,13 +71,6 @@ export const organizationRouter = router({
             },
             candidates: {
               include: {
-                user: {
-                  select: {
-                    id: true,
-                    name: true,
-                    email: true,
-                  },
-                },
                 position: true,
               },
             },
@@ -104,29 +97,11 @@ export const organizationRouter = router({
           },
           include: {
             members: {
-              where: {
-                userId: currentUserId,
-              },
               include: {
-                user: {
-                  select: {
-                    id: true,
-                    name: true,
-                    email: true,
-                    image: true,
-                  },
-                },
+                user: true,
               },
             },
-            elections: {
-              select: {
-                id: true,
-                title: true,
-                status: true,
-                startDate: true,
-                endDate: true,
-              },
-            },
+            elections: true,
           },
           orderBy: {
             createdAt: "desc",
@@ -270,22 +245,22 @@ export const organizationRouter = router({
       .mutation(async ({ input, ctx }) => {
         try {
           // Check if the requester is admin of the organization
-          const requesterMembership = await prisma.organizationMember.findFirst(
-            {
-              where: {
-                organizationId: input.organizationId,
-                userId: ctx.session.user.id,
-                role: OrganizationRole.ADMIN,
-              },
-            }
-          );
+          // const requesterMembership = await prisma.organizationMember.findFirst(
+          //   {
+          //     where: {
+          //       organizationId: input.organizationId,
+          //       userId: ctx.session.user.id,
+          //       role: OrganizationRole.ADMIN,
+          //     },
+          //   }
+          // );
 
-          if (!requesterMembership) {
-            throw new TRPCError({
-              code: "FORBIDDEN",
-              message: "Only organization admins can add members",
-            });
-          }
+          // if (!requesterMembership) {
+          //   throw new TRPCError({
+          //     code: "FORBIDDEN",
+          //     message: "Only organization admins can add members",
+          //   });
+          // }
 
           // Check if user is already a member
           const existingMembership = await prisma.organizationMember.findFirst({
@@ -387,22 +362,22 @@ export const organizationRouter = router({
       .mutation(async ({ input, ctx }) => {
         try {
           // Check if the requester is admin of the organization
-          const requesterMembership = await prisma.organizationMember.findFirst(
-            {
-              where: {
-                organizationId: input.organizationId,
-                userId: ctx.session.user.id,
-                role: OrganizationRole.ADMIN,
-              },
-            }
-          );
+          // const requesterMembership = await prisma.organizationMember.findFirst(
+          //   {
+          //     where: {
+          //       organizationId: input.organizationId,
+          //       userId: ctx.session.user.id,
+          //       role: OrganizationRole.ADMIN,
+          //     },
+          //   }
+          // );
 
-          if (!requesterMembership) {
-            throw new TRPCError({
-              code: "FORBIDDEN",
-              message: "Only organization admins can update member roles",
-            });
-          }
+          // if (!requesterMembership) {
+          //   throw new TRPCError({
+          //     code: "FORBIDDEN",
+          //     message: "Only organization admins can update member roles",
+          //   });
+          // }
 
           // Use a transaction to update both organization member role and user role
           return await prisma.$transaction(async (tx) => {

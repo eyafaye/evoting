@@ -1,0 +1,216 @@
+"use client";
+
+import React from "react";
+import { AlertCircle, BarChart3, Clock, TrendingUp, Users } from "lucide-react";
+
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Progress } from "@/components/ui/progress";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
+import type {
+  Candidate,
+  Election,
+  Position,
+  Vote,
+} from "../../../../../../../../server/prisma/generated/client";
+
+interface DetailsDialogProps {
+  election: Election & {
+    positions: Array<
+      Position & {
+        candidates: Array<
+          Candidate & {
+            vote: Array<Vote>;
+          }
+        >;
+      }
+    >;
+  };
+  open: boolean;
+  onOpenChange: (state: boolean) => void;
+  menuTriggerRef?: React.RefObject<HTMLButtonElement | null>;
+}
+
+export default function DetailsDialog({
+  election,
+  open,
+  onOpenChange,
+  menuTriggerRef,
+}: DetailsDialogProps) {
+  const totalVotes = election.totalVotes;
+  const eligibleVoters = election.positions.reduce(
+    (acc, pos) => acc + pos.candidates.length,
+    0
+  );
+  const turnoutRate =
+    eligibleVoters === 0 ? 0 : ((totalVotes / eligibleVoters) * 100).toFixed(1);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[90vw]" finalFocus={menuTriggerRef}>
+        <DialogHeader>
+          <DialogTitle>Election Data</DialogTitle>
+          <DialogDescription>View election data and results</DialogDescription>
+        </DialogHeader>
+        <Card>
+          <CardHeader>
+            <div className="flex items-start justify-between">
+              <div className="space-y-2">
+                <CardTitle className="text-xl">{election.title}</CardTitle>
+                <CardDescription>
+                  {election.status === "ACTIVE"
+                    ? "Live results - voting in progress"
+                    : "Final results"}
+                </CardDescription>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Badge
+                  className={
+                    election.status === "ACTIVE"
+                      ? "border-green-200 bg-green-100 text-green-800"
+                      : "border-gray-200 bg-gray-100 text-gray-800"
+                  }
+                  variant="outline"
+                >
+                  {election.status === "ACTIVE" ? "Live" : "Completed"}
+                </Badge>
+                {election.status === "ACTIVE" && (
+                  <div className="flex items-center space-x-1 text-sm text-gray-500">
+                    <Clock className="h-4 w-4" />
+                    <span>
+                      Ends: {new Date(election.endDate).toLocaleDateString()}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-6">
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <div className="flex items-center space-x-3 rounded-lg bg-blue-50 p-4">
+                  <BarChart3 className="h-8 w-8 text-blue-600" />
+                  <div>
+                    <p className="text-2xl font-bold text-blue-600">
+                      {election.totalVotes}
+                    </p>
+                    <p className="text-sm text-blue-700">Total Votes</p>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-3 rounded-lg bg-green-50 p-4">
+                  <Users className="h-8 w-8 text-green-600" />
+                  <div>
+                    <p className="text-2xl font-bold text-green-600">
+                      {eligibleVoters}
+                    </p>
+                    <p className="text-sm text-green-700">Eligible Voters</p>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-3 rounded-lg bg-purple-50 p-4">
+                  <TrendingUp className="h-8 w-8 text-purple-600" />
+                  <div>
+                    <p className="text-2xl font-bold text-purple-600">
+                      {turnoutRate}%
+                    </p>
+                    <p className="text-sm text-purple-700">Turnout Rate</p>
+                  </div>
+                </div>
+              </div>
+              {election.status === "ACTIVE" && (
+                <Alert className="border-yellow-200 bg-yellow-50">
+                  <AlertCircle className="h-4 w-4 text-yellow-600" />
+                  <AlertDescription className="text-yellow-800">
+                    These are live results. Final results will be available
+                    after voting ends on{" "}
+                    {new Date(election.endDate).toLocaleDateString()}.
+                  </AlertDescription>
+                </Alert>
+              )}
+            </div>
+            <ScrollArea className="h-[50vh]">
+              {election.positions.map((position) => {
+                const totalVotesForPosition = position.candidates.reduce(
+                  (sum, candidate) => sum + candidate.vote.length,
+                  0
+                );
+                return (
+                  <div key={position.name} className="space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      {position.name}
+                    </h3>
+                    <div className="space-y-3">
+                      {position.candidates.map((candidate, index) => {
+                        const percentage =
+                          totalVotesForPosition === 0
+                            ? 0
+                            : (candidate.vote.length / totalVotesForPosition) *
+                              100;
+
+                        return (
+                          <div key={candidate.name} className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <div
+                                  className={`flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold text-white ${
+                                    index === 0
+                                      ? "bg-yellow-500"
+                                      : index === 1
+                                        ? "bg-gray-400"
+                                        : index === 2
+                                          ? "bg-orange-600"
+                                          : "bg-gray-300"
+                                  }`}
+                                >
+                                  {index + 1}
+                                </div>
+                                <div>
+                                  <p className="font-medium text-gray-900">
+                                    {candidate.name}
+                                  </p>
+                                  {candidate.bio && (
+                                    <p className="text-sm text-gray-500">
+                                      {candidate.bio}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <p className="font-semibold text-gray-900">
+                                  {candidate.vote.length} votes
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                  {percentage.toFixed(1)}%
+                                </p>
+                              </div>
+                            </div>
+                            <Progress value={percentage} className="h-2" />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </ScrollArea>
+          </CardContent>
+        </Card>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BarChart3, Vote } from "lucide-react";
+import { trpc } from "@/utils/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { BarChart3, Loader2, Vote } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
 import {
@@ -14,11 +16,31 @@ import {
 import Loader from "@/components/loader";
 
 export default function Home() {
-  const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending, error } = authClient.useSession();
 
-  if (isPending) {
-    return <Loader />;
+  const { data, isLoading, isError } = useQuery(
+    trpc.organization.get.byUser.queryOptions(
+      { userId: session?.user.id },
+      {
+        enabled: !!session && !isPending,
+      }
+    )
+  );
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">
+        <Loader2 className="text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (isError || !data || error) {
+    return (
+      <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">
+        <p className="text-destructive">Failed to load data</p>
+      </div>
+    );
   }
 
   return (
@@ -53,6 +75,7 @@ export default function Home() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
+        {/* Active Elections */}
         <Card className="group from-primary/10 to-primary/20 border-0 bg-gradient-to-br shadow-lg">
           <CardHeader className="pb-4">
             <CardTitle className="text-primary flex items-center space-x-3">
@@ -66,17 +89,44 @@ export default function Home() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex items-baseline space-x-2">
-              <p className="text-primary text-4xl font-bold">2</p>
-              <p className="text-primary font-medium">Elections available</p>
-            </div>
-            <div className="mt-4 h-2 w-full rounded-full bg-blue-200">
-              <div className="h-2 w-3/4 rounded-full bg-blue-600"></div>
-            </div>
-            <p className="mt-2 text-sm text-blue-600">Voting ends in 3 days</p>
+            {(() => {
+              const allElections = data.flatMap((org) => org.elections);
+              const activeElections = allElections.filter(
+                (election) => election.status === "ACTIVE"
+              );
+              const progress =
+                allElections.length > 0
+                  ? (activeElections.length / allElections.length) * 100
+                  : 0;
+
+              return (
+                <>
+                  <div className="flex items-baseline space-x-2">
+                    <p className="text-primary text-4xl font-bold">
+                      {activeElections.length}
+                    </p>
+                    <p className="text-primary font-medium">
+                      Elections available
+                    </p>
+                  </div>
+                  <div className="mt-4 h-2 w-full rounded-full bg-blue-200">
+                    <div
+                      className="h-2 rounded-full bg-blue-600 transition-all"
+                      style={{ width: `${progress}%` }}
+                    ></div>
+                  </div>
+                  <p className="mt-2 text-sm text-blue-600">
+                    {activeElections.length > 0
+                      ? "Voting ongoing!"
+                      : "No active elections right now"}
+                  </p>
+                </>
+              );
+            })()}
           </CardContent>
         </Card>
 
+        {/* Completed Elections */}
         <Card className="group from-secondary/80 to-secondary border-0 bg-gradient-to-br shadow-lg">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center space-x-3">
@@ -90,17 +140,34 @@ export default function Home() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex items-baseline space-x-2">
-              <p className="text-4xl font-bold text-slate-800">3</p>
-              <p className="font-medium text-slate-600">Past elections</p>
-            </div>
-            <div className="mt-4 flex space-x-1">
-              <div className="h-8 w-3 rounded bg-slate-300"></div>
-              <div className="h-6 w-3 rounded bg-slate-400"></div>
-              <div className="h-10 w-3 rounded bg-slate-500"></div>
-              <div className="h-4 w-3 rounded bg-slate-300"></div>
-            </div>
-            <p className="mt-2 text-sm text-slate-600">Last updated today</p>
+            {(() => {
+              const allElections = data.flatMap((org) => org.elections);
+              const completedElections = allElections.filter(
+                (election) => election.status === "COMPLETED"
+              );
+
+              return (
+                <>
+                  <div className="flex items-baseline space-x-2">
+                    <p className="text-4xl font-bold text-slate-800">
+                      {completedElections.length}
+                    </p>
+                    <p className="font-medium text-slate-600">Past elections</p>
+                  </div>
+                  <div className="mt-4 flex space-x-1">
+                    <div className="h-8 w-3 rounded bg-slate-300"></div>
+                    <div className="h-6 w-3 rounded bg-slate-400"></div>
+                    <div className="h-10 w-3 rounded bg-slate-500"></div>
+                    <div className="h-4 w-3 rounded bg-slate-300"></div>
+                  </div>
+                  <p className="mt-2 text-sm text-slate-600">
+                    {completedElections.length > 0
+                      ? "Last updated recently"
+                      : "No completed elections yet"}
+                  </p>
+                </>
+              );
+            })()}
           </CardContent>
         </Card>
       </div>

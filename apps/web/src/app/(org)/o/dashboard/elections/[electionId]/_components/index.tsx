@@ -111,11 +111,13 @@ export default function Page({ id }: PageProps) {
                 <CardTitle className="text-lg capitalize">
                   {position.name}
                 </CardTitle>
-                <AddCandidate
-                  position={position}
-                  electionId={id}
-                  orgId={orgId}
-                />
+                {data.status === "UPCOMING" && (
+                  <AddCandidate
+                    position={position}
+                    electionId={id}
+                    orgId={orgId}
+                  />
+                )}
               </div>
             </CardHeader>
             <CardContent>
@@ -161,7 +163,7 @@ export default function Page({ id }: PageProps) {
                         )} */}
                       </div>
                       <div className="flex space-x-2">
-                        {candidate.positionId && (
+                        {data.status === "UPCOMING" && candidate.positionId && (
                           <DeleteCandidateButton
                             id={candidate.id}
                             electionId={id}

@@ -3,31 +3,28 @@
 import * as React from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 
-type Data = {
-  userId: string;
-  name: string;
-  email: string;
-  bio: string;
-  position: string;
+import type { Candidate } from "../../../../../../../../../server/prisma/generated/client";
+
+type Data = Omit<Candidate, "createdAt" | "updatedAt"> & {
   createdAt: Date;
   updatedAt: Date;
 };
 
 export const columns: ColumnDef<Data>[] = [
   {
-    accessorKey: "email",
-    header: "Email",
-  },
-  {
     accessorKey: "name",
     header: "Name",
   },
   {
-    accessorKey: "bio",
-    header: "Bio",
+    accessorKey: "contact",
+    header: "Contact",
   },
   {
-    accessorKey: "position",
-    header: "Position",
+    accessorKey: "yearAndCourse",
+    header: "Year and Course",
+  },
+  {
+    accessorKey: "bio",
+    header: "Bio",
   },
 ];

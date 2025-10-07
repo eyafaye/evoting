@@ -64,6 +64,7 @@ export default function CreateUserDialog() {
           email: value.email,
           password: value.password,
           name: value.name,
+          //@ts-ignore
           role: value.role,
           data: {
             // party: value.partyName,

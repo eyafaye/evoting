@@ -147,7 +147,7 @@ export default function ElectionsPage() {
                                     organizationId: orgId,
                                   }),
                               });
-                              toast.success("Election updated successfully");
+                              toast.success("Election has officially started");
                             },
                             onError: (error) => {
                               console.error(error);
@@ -212,7 +212,7 @@ export default function ElectionsPage() {
                     View
                   </Link>
                 </div>
-                {election.status === "ACTIVE" && (
+                {election.status === "UPCOMING" && (
                   <Button
                     size="sm"
                     variant="outline"

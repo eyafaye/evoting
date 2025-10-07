@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
+import { useOrgStore } from "@/hooks/use-org-store";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +19,7 @@ import { Skeleton } from "./ui/skeleton";
 
 export default function UserMenu() {
   const router = useRouter();
+  const clearOrg = useOrgStore((state) => state.clearOrg);
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) {
@@ -52,6 +54,7 @@ export default function UserMenu() {
               authClient.signOut({
                 fetchOptions: {
                   onSuccess: () => {
+                    clearOrg();
                     router.push("/login");
                   },
                 },

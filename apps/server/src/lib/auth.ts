@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "../../prisma";
 import { admin as adminPlugin, customSession } from "better-auth/plugins";
-import { OrganizationMember } from "../../prisma/generated/client";
+import { type OrganizationMember } from "../../prisma/generated/client";
 
 async function getUserInfo(userId: string): Promise<{
   role: string | null;

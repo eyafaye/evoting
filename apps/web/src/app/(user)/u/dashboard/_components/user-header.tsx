@@ -40,7 +40,7 @@ export default function UserHeader() {
         ) : isError || !data ? (
           <p className="text-destructive">Failed to load data</p>
         ) : (
-          <OrgSwitcher data={data} />
+          <OrgSwitcher data={data} session={session} />
         )}
       </div>
       <div className="ml-auto px-3">
@@ -50,6 +50,10 @@ export default function UserHeader() {
   );
 }
 
+type SessionData = NonNullable<
+  ReturnType<typeof authClient.useSession>["data"]
+>;
+
 interface OrgSwitcherProps {
   data: Array<
     Omit<Organization, "createdAt" | "updatedAt"> & {
@@ -57,17 +61,20 @@ interface OrgSwitcherProps {
       updatedAt: string;
     }
   >;
+  session: SessionData | null;
 }
 
-function OrgSwitcher({ data }: OrgSwitcherProps) {
+function OrgSwitcher({ data, session }: OrgSwitcherProps) {
   const { orgId, setOrgId } = useOrgStore();
   const defaultOrgId = orgId ?? data[0]?.id;
 
   React.useEffect(() => {
-    if (!orgId && data.length > 0) {
+    if (session && !orgId && data.length > 0) {
       setOrgId(data[0].id);
+    } else if (!session) {
+      useOrgStore.getState().clearOrg();
     }
-  }, [orgId, data, setOrgId]);
+  }, [session]);
 
   return (
     <Select value={defaultOrgId} onValueChange={(value) => setOrgId(value)}>
