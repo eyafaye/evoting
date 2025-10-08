@@ -26,8 +26,8 @@ const config: runtime.GetPrismaClientConfig = {
       "fromEnvVar": null
     },
     "config": {
-      "moduleFormat": "esm",
       "runtime": "bun",
+      "moduleFormat": "esm",
       "engineType": "library"
     },
     "binaryTargets": [
