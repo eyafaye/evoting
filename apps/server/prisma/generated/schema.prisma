@@ -1,0 +1,203 @@
+model User {
+  id            String    @id @map("_id")
+  name          String
+  email         String
+  emailVerified Boolean
+  image         String?
+  createdAt     DateTime
+  updatedAt     DateTime
+  sessions      Session[]
+  accounts      Account[]
+  votes         Vote[]
+
+  role       String?
+  banned     Boolean?  @default(false)
+  banReason  String?
+  banExpires DateTime?
+
+  schoolId String?
+  year     Int?
+  section  String?
+
+  organizationMemberships OrganizationMember[]
+
+  @@unique([email, schoolId])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @map("_id")
+  expiresAt DateTime
+  token     String
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  impersonatedBy String?
+
+  @@unique([token])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @map("_id")
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id @map("_id")
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+}
+
+model Election {
+  id          String         @id @default(cuid()) @map("_id")
+  title       String
+  description String
+  startDate   DateTime
+  endDate     DateTime
+  status      ElectionStatus @default(UPCOMING)
+  totalVotes  Int            @default(0)
+  positions   Position[]
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  vote      Vote[]
+
+  @@map("election")
+}
+
+model Position {
+  id         String   @id @default(cuid()) @map("_id")
+  name       String
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  electionId String
+
+  candidates Candidate[]
+  vote       Vote[]
+
+  @@map("position")
+}
+
+model Candidate {
+  id            String @id @default(cuid()) @map("_id")
+  bio           String
+  name          String
+  studentId     String
+  yearAndCourse String
+  contact       String
+
+  position   Position? @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  positionId String?
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  vote      Vote[]
+
+  @@map("candidate")
+}
+
+enum ElectionStatus {
+  ACTIVE
+  COMPLETED
+  UPCOMING
+}
+
+model Vote {
+  id          String    @id @default(cuid()) @map("_id")
+  election    Election  @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  electionId  String
+  position    Position  @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  positionId  String
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  candidateId String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  createdAt   DateTime  @default(now())
+
+  @@unique([positionId, userId])
+  @@map("vote")
+}
+
+model Organization {
+  id          String   @id @default(cuid()) @map("_id")
+  name        String
+  shortName   String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  elections  Election[]
+  members    OrganizationMember[]
+  candidates Candidate[]
+
+  @@unique([name])
+  @@map("organization")
+}
+
+model OrganizationMember {
+  id             String       @id @default(cuid()) @map("_id")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String
+
+  role     OrganizationRole @default(MEMBER)
+  joinedAt DateTime         @default(now())
+
+  @@unique([organizationId, userId])
+  @@map("organization_member")
+}
+
+enum OrganizationRole {
+  ADMIN
+  MEMBER
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../generated"
+  moduleFormat  = "esm"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Todo {
+  id        Int     @id @default(autoincrement())
+  text      String
+  completed Boolean @default(false)
+
+  @@map("todo")
+}

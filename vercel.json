@@ -1,0 +1,11 @@
+{
+    "functions": {
+      "apps/server/**": {
+        "includeFiles": [
+          "apps/server/generated/**",
+          "apps/server/node_modules/.prisma/client/**"
+        ]
+      }
+    }
+  }
+  
