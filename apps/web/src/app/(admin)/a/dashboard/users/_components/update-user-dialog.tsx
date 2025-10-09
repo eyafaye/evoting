@@ -78,6 +78,14 @@ export function UpdateUserDialog({
             qc.invalidateQueries({
               queryKey: trpc.user.get.all.queryKey(),
             });
+            qc.invalidateQueries({
+              queryKey: trpc.organization.get.all.queryKey(),
+            });
+            qc.invalidateQueries({
+              queryKey: trpc.organization.get.byUser.queryKey({
+                userId: user.id,
+              }),
+            });
             onOpenChange(false);
             form.reset();
             toast.success("User updated successfully");

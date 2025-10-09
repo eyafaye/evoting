@@ -67,7 +67,7 @@ export type Organization = Prisma.OrganizationModel
  */
 export type OrganizationMember = Prisma.OrganizationMemberModel
 /**
- * Model Todo
+ * Model Rule
  * 
  */
-export type Todo = Prisma.TodoModel
+export type Rule = Prisma.RuleModel

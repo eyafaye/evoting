@@ -29,7 +29,7 @@ export const ModelName = {
   Vote: 'Vote',
   Organization: 'Organization',
   OrganizationMember: 'OrganizationMember',
-  Todo: 'Todo'
+  Rule: 'Rule'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -189,13 +189,14 @@ export const OrganizationMemberScalarFieldEnum = {
 export type OrganizationMemberScalarFieldEnum = (typeof OrganizationMemberScalarFieldEnum)[keyof typeof OrganizationMemberScalarFieldEnum]
 
 
-export const TodoScalarFieldEnum = {
+export const RuleScalarFieldEnum = {
   id: 'id',
-  text: 'text',
-  completed: 'completed'
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
-export type TodoScalarFieldEnum = (typeof TodoScalarFieldEnum)[keyof typeof TodoScalarFieldEnum]
+export type RuleScalarFieldEnum = (typeof RuleScalarFieldEnum)[keyof typeof RuleScalarFieldEnum]
 
 
 export const SortOrder = {

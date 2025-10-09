@@ -3,7 +3,7 @@ import { candidateRouter } from "./candidate";
 import { dashboardRouter } from "./dashboard";
 import { electionRouter } from "./election";
 import { organizationRouter } from "./organization";
-import { todoRouter } from "./todo";
+import { ruleRouter } from "./rule";
 import { userRouter } from "./user";
 import { voteRouter } from "./vote";
 
@@ -17,7 +17,7 @@ export const appRouter = router({
       user: ctx.session.user,
     };
   }),
-  todo: todoRouter,
+  rule: ruleRouter,
   election: electionRouter,
   organization: organizationRouter,
   user: userRouter,

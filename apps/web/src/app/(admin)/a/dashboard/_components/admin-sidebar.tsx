@@ -6,6 +6,7 @@ import {
   BoxIcon,
   BuildingIcon,
   HomeIcon,
+  Settings,
   UsersIcon,
 } from "lucide-react";
 
@@ -32,6 +33,11 @@ const items: Links = [
     title: "Organizations",
     icon: BuildingIcon,
   },
+  {
+    url: "/a/dashboard/settings",
+    title: "Settings",
+    icon: Settings,
+  },
 ];
 
 export function AdminSidebar() {
@@ -42,7 +48,7 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href="/a/dashboard">
-                <div className="bg-background flex aspect-square size-8 items-center justify-center rounded-full p-1">
+                <div className="bg-background flex aspect-square size-8 items-center justify-center overflow-hidden rounded-full p-1">
                   <Image
                     src="/images/logo.png"
                     alt="Logo"
@@ -50,7 +56,7 @@ export function AdminSidebar() {
                     height={32}
                   />
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
+                <div className="grid flex-1 text-left text-lg leading-tight">
                   <span className="truncate font-semibold">eBoto</span>
                 </div>
               </Link>

@@ -47,7 +47,7 @@ export function OrgSidebar() {
                     height={32}
                   />
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
+                <div className="grid flex-1 text-left text-lg leading-tight">
                   <span className="truncate font-semibold">eBoto</span>
                 </div>
               </Link>

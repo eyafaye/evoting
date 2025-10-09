@@ -83,9 +83,9 @@ export const organizationRouter = router({
           userId: z.string().optional(),
         })
       )
-      .query(async ({ input, ctx }) => {
+      .query(async ({ input }) => {
         const { userId } = input;
-        const currentUserId = userId || ctx.session.user.id;
+        const currentUserId = userId;
 
         return await prisma.organization.findMany({
           where: {
@@ -315,22 +315,22 @@ export const organizationRouter = router({
       .mutation(async ({ input, ctx }) => {
         try {
           // Check if the requester is admin of the organization
-          const requesterMembership = await prisma.organizationMember.findFirst(
-            {
-              where: {
-                organizationId: input.organizationId,
-                userId: ctx.session.user.id,
-                role: OrganizationRole.ADMIN,
-              },
-            }
-          );
+          // const requesterMembership = await prisma.organizationMember.findFirst(
+          //   {
+          //     where: {
+          //       organizationId: input.organizationId,
+          //       userId: ctx.session.user.id,
+          //       role: OrganizationRole.ADMIN,
+          //     },
+          //   }
+          // );
 
-          if (!requesterMembership) {
-            throw new TRPCError({
-              code: "FORBIDDEN",
-              message: "Only organization admins can remove members",
-            });
-          }
+          // if (!requesterMembership) {
+          //   throw new TRPCError({
+          //     code: "FORBIDDEN",
+          //     message: "Only organization admins can remove members",
+          //   });
+          // }
 
           return await prisma.organizationMember.delete({
             where: {

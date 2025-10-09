@@ -36,18 +36,10 @@ export default function LoginPage() {
         <Image src="/images/ustp.png" alt="USTP" fill objectFit="cover" />
       </div>
       <div className="flex flex-col gap-4 p-6 md:p-10">
-        {/* <div className="flex justify-center gap-2 md:justify-start">
-          <a href="#" className="flex items-center gap-2 font-medium">
-            <div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
-              <GalleryVerticalEnd className="size-4" />
-            </div>
-            Acme Inc.
-          </a>
-        </div> */}
         <div className="mb-10 flex h-full flex-col items-center justify-center gap-2">
           <Image
-            src="/images/ustp-logo.png"
-            alt="USTP"
+            src="/images/logo.png"
+            alt="LOGO"
             width={100}
             height={100}
             objectFit="cover"

@@ -1,0 +1,6 @@
+model Rule {
+  id          String   @id @default(cuid()) @map("_id")
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
