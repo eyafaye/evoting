@@ -102,7 +102,11 @@ export default function Page({ id }: PageProps) {
       </Card>
       <div className="space-y-6">
         <h2 className="text-xl font-bold text-gray-900">Candidates</h2>
-        <DataTable columns={columns} data={transformedData} />
+        <DataTable
+          columns={columns}
+          data={transformedData}
+          withSearch={false}
+        />
       </div>
     </div>
   );

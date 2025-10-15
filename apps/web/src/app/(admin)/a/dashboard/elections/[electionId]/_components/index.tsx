@@ -17,6 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Loader from "@/components/loader";
+import { UpdateElectionDialog } from "@/app/(org)/o/dashboard/elections/_components/update-election-form";
 
 import { getStatusColor } from "../_lib";
 
@@ -73,7 +74,17 @@ export default function Page({ id }: PageProps) {
                 {data.description}
               </CardDescription>
             </div>
-            <Badge className={getStatusColor(data.status)}>{data.status}</Badge>
+            <div className="flex items-center gap-2">
+              <Badge className={getStatusColor(data.status)}>
+                {data.status}
+              </Badge>
+              {data.status === "UPCOMING" && (
+                <UpdateElectionDialog
+                  election={data}
+                  orgId={data.organizationId}
+                />
+              )}
+            </div>
           </div>
         </CardHeader>
         <CardContent>

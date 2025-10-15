@@ -36,15 +36,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 import { ElectionSchema, formatDateLocal, positions } from "../_lib";
@@ -108,6 +99,11 @@ export function UpdateElectionDialog({
             qc.invalidateQueries({
               queryKey: trpc.election.get.byOrganization.queryKey({
                 organizationId: orgId,
+              }),
+            });
+            qc.invalidateQueries({
+              queryKey: trpc.election.get.id.queryKey({
+                id: election.id,
               }),
             });
             setIsOpen(false);
