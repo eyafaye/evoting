@@ -134,24 +134,18 @@ export default function Page({ id }: PageProps) {
                     >
                       <div className="space-y-2">
                         <h4 className="font-medium">{candidate.name}</h4>
-                        {/* {candidate.user && (
-                          <div className="text-sm text-muted-foreground">
-                            <p><span className="font-medium">User:</span> {candidate.user.name}</p>
-                            <p><span className="font-medium">Email:</span> {candidate.user.email}</p>
-                            {candidate.user.schoolId && (
-                              <p><span className="font-medium">School ID:</span> {candidate.user.schoolId}</p>
-                            )}
-                            {candidate.user.year && (
-                              <p><span className="font-medium">Year:</span> {candidate.user.year}</p>
-                            )}
-                            {candidate.user.section && (
-                              <p><span className="font-medium">Section:</span> {candidate.user.section}</p>
-                            )}
-                          </div>
-                        )} */}
-                        <p className="text-muted-foreground mt-1 text-sm">
-                          {candidate.bio}
-                        </p>
+                        <div className="text-muted-foreground text-sm">
+                          <p>
+                            <span className="font-medium">Year:</span>{" "}
+                            {candidate.yearAndCourse}
+                          </p>
+                        </div>
+                        <div className="text-muted-foreground text-sm">
+                          <p>
+                            <span className="font-medium">Platform:</span>{" "}
+                            {candidate.bio}
+                          </p>
+                        </div>
                         {/* {candidate.party && (
                           <Badge
                             variant="secondary"

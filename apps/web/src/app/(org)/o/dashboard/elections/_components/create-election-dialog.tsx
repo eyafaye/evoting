@@ -257,7 +257,7 @@ export function CreateElectionDialog({ orgId }: CreateElectionDialogProps) {
                   <form.Subscribe selector={(state) => state.isSubmitting}>
                     {(isSubmitting) => (
                       <div className="space-y-2">
-                        <Label htmlFor={field.name}>Start Date</Label>
+                        <Label htmlFor={field.name}>End Date</Label>
 
                         <Popover>
                           <PopoverTrigger

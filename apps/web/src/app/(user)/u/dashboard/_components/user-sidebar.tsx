@@ -5,7 +5,9 @@ import {
   BarChart3Icon,
   BoxIcon,
   BuildingIcon,
+  ChartArea,
   HomeIcon,
+  Settings,
   Users,
   UsersIcon,
 } from "lucide-react";
@@ -26,6 +28,12 @@ import {
 const items: Links = [
   { url: "/u/dashboard", title: "Dashboard", icon: HomeIcon },
   { url: "/u/dashboard/elections", title: "Elections", icon: BoxIcon },
+  { url: "/u/dashboard/results", title: "Results", icon: ChartArea },
+  {
+    url: "/u/dashboard/settings",
+    title: "Settings",
+    icon: Settings,
+  },
 ];
 
 export function UserSidebar() {

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import type { Links } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import {
   Item,
   ItemActions,
@@ -56,7 +57,12 @@ export default function SettingsPage() {
         <h2 className="text-2xl font-bold text-gray-900">Settings</h2>
       </div>
       {items.map((item) => (
-        <Item asChild key={item.title} variant="outline">
+        <Item
+          asChild
+          key={item.title}
+          variant="outline"
+          className={cn(item.disabled && "cursor-not-allowed")}
+        >
           <Link href={item.url}>
             <ItemMedia variant="icon">
               <item.icon />

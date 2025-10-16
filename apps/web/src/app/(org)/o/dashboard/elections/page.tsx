@@ -132,7 +132,12 @@ export default function ElectionsPage() {
                   {election.status === "UPCOMING" && (
                     <Button
                       size="sm"
-                      disabled={isPending}
+                      disabled={
+                        isPending ||
+                        election.positions.every(
+                          (pos) => pos.candidates.length === 0
+                        )
+                      }
                       onClick={async () => {
                         await mutateAsync(
                           {

@@ -7,6 +7,7 @@ import {
   BuildingIcon,
   ChartArea,
   HomeIcon,
+  Settings,
   Users,
   UsersIcon,
 } from "lucide-react";
@@ -29,6 +30,11 @@ const items: Links = [
   { url: "/o/dashboard/elections", title: "Elections", icon: BoxIcon },
   { url: "/o/dashboard/candidates", title: "Candidates", icon: Users },
   { url: "/o/dashboard/results", title: "Results", icon: ChartArea },
+  {
+    url: "/o/dashboard/settings",
+    title: "Settings",
+    icon: Settings,
+  },
 ];
 
 export function OrgSidebar() {

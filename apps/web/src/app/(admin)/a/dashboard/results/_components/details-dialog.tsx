@@ -53,6 +53,7 @@ export default function DetailsDialog({
   onOpenChange,
   menuTriggerRef,
 }: DetailsDialogProps) {
+  console.log(election)
   const totalVotes = election.totalVotes;
   const eligibleVoters = election.positions.reduce(
     (acc, pos) => acc + pos.candidates.length,

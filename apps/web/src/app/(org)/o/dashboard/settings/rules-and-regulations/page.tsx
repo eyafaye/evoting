@@ -35,7 +35,7 @@ export default function RulesPage() {
   }
   return (
     <div className="container w-full space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center">
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ChevronLeft />
         </Button>

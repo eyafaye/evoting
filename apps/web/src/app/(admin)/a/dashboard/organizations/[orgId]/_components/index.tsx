@@ -3,23 +3,22 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/utils/trpc";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
-import { ArrowLeft, Calendar, Loader2, MapPin, Users } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Loader2 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DataTable } from "@/components/data-table/data-table";
 
 import UpdateOrgDialog from "../../_components/update-org-dialog";
 import { columns } from "./columns";
+import { membersColumns } from "./members-column";
 
 interface PageProps {
   id: string;
@@ -63,6 +62,11 @@ export default function Page({ id }: PageProps) {
     updatedAt: new Date(candidate.updatedAt),
   }));
 
+  const transformedMembersData = data.members.map((member) => ({
+    ...member,
+    joinedAt: new Date(member.joinedAt),
+  }));
+
   return (
     <div className="container w-full space-y-4">
       <div className="flex items-center space-x-4">
@@ -83,31 +87,34 @@ export default function Page({ id }: PageProps) {
             <UpdateOrgDialog organization={data} />
           </div>
         </CardHeader>
-        {/* <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="flex items-center space-x-2 text-sm text-gray-600">
-              <Calendar className="h-4 w-4" />
-              <span>Start: {format(data.startDate, "PPpp")}</span>
-            </div>
-            <div className="flex items-center space-x-2 text-sm text-gray-600">
-              <Calendar className="h-4 w-4" />
-              <span>End: {format(data.endDate, "PPpp")}</span>
-            </div>
-            <div className="flex items-center space-x-2 text-sm text-gray-600">
-              <Users className="h-4 w-4" />
-              <span>{data.positions.length} positions</span>
-            </div>
-          </div>
-        </CardContent> */}
       </Card>
-      <div className="space-y-6">
-        <h2 className="text-xl font-bold text-gray-900">Candidates</h2>
-        <DataTable
-          columns={columns}
-          data={transformedData}
-          withSearch={false}
-        />
-      </div>
+
+      <Tabs defaultValue="members">
+        <TabsList>
+          <TabsTrigger value="members">Members</TabsTrigger>
+          <TabsTrigger value="candidates">Candidates</TabsTrigger>
+        </TabsList>
+        <TabsContent value="members">
+          <div className="mt-2 space-y-2">
+            <h2 className="text-xl font-bold text-gray-900">Members</h2>
+            <DataTable
+              columns={membersColumns}
+              data={transformedMembersData}
+              withSearch={false}
+            />
+          </div>
+        </TabsContent>
+        <TabsContent value="candidates">
+          <div className="mt-2 space-y-2">
+            <h2 className="text-xl font-bold text-gray-900">Candidates</h2>
+            <DataTable
+              columns={columns}
+              data={transformedData}
+              withSearch={false}
+            />
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
