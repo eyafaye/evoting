@@ -25,13 +25,14 @@ import type {
   Candidate,
   Election,
   Organization,
+  OrganizationMember,
   Position,
+  User,
   Vote,
 } from "../../../../../../../../server/prisma/generated/client";
 import DetailsDialog from "./details-dialog";
 
 type Data = Election & {
-  organization: Organization;
   positions: Array<
     Position & {
       candidates: Array<
@@ -41,6 +42,13 @@ type Data = Election & {
       >;
     }
   >;
+  organization: Organization & {
+    members: Array<
+      OrganizationMember & {
+        user: User;
+      }
+    >;
+  };
 };
 
 export const columns: ColumnDef<Data>[] = [

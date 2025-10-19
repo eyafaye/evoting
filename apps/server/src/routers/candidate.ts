@@ -93,9 +93,6 @@ export const candidateRouter = router({
           contact,
           organizationId,
         },
-        include: {
-          position: true,
-        },
       });
       return candidate;
     }),
@@ -119,13 +116,6 @@ export const candidateRouter = router({
       try {
         const candidate = await prisma.candidate.findUnique({
           where: { id },
-          include: {
-            position: {
-              include: {
-                election: true,
-              },
-            },
-          },
         });
 
         if (!candidate) {
@@ -192,50 +182,68 @@ export const candidateRouter = router({
     removeCandidate: protectedProcedure
       .input(
         z.object({
+          electionId: z.string(),
           positionId: z.string(),
           candidateId: z.string(),
         })
       )
       .mutation(async ({ input }) => {
-        const { positionId, candidateId } = input;
+        const { electionId, positionId, candidateId } = input;
 
-        const candidate = await prisma.candidate.findUnique({
-          where: { id: candidateId },
-          include: {
-            position: {
-              include: { election: true },
+        try {
+          const election = await prisma.election.findUnique({
+            where: { id: electionId },
+            select: { status: true },
+          });
+
+          if (!election) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Election not found.",
+            });
+          }
+
+          if (election.status !== "UPCOMING") {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message:
+                "Cannot remove candidates once the election is active or completed.",
+            });
+          }
+
+          const electionCandidate = await prisma.electionCandidate.findFirst({
+            where: {
+              electionId,
+              candidateId,
+              ...(positionId && { positionId }),
             },
-          },
-        });
+          });
 
-        if (!candidate) {
+          if (!electionCandidate) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Candidate is not assigned to this election.",
+            });
+          }
+
+          await prisma.electionCandidate.delete({
+            where: { id: electionCandidate.id },
+          });
+
+          return {
+            message: "Candidate removed successfully.",
+            candidateId,
+            electionId,
+          };
+        } catch (err) {
+          if (err instanceof TRPCError) throw err;
+
           throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Candidate not found",
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to add candidate to election.",
+            cause: err,
           });
         }
-
-        if (candidate.position?.election.status !== "UPCOMING") {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message:
-              "Cannot delete candidate once the election is active or completed",
-          });
-        }
-
-        const updatedPosition = await prisma.position.update({
-          where: { id: positionId },
-          data: {
-            candidates: {
-              disconnect: { id: candidateId },
-            },
-          },
-          include: {
-            candidates: true,
-          },
-        });
-
-        return updatedPosition;
       }),
   }),
 });

@@ -9,16 +9,22 @@ export const electionRouter = router({
     all: protectedProcedure.query(async () => {
       return await prisma.election.findMany({
         include: {
-          positions: {
+          electionCandidate: {
             include: {
-              candidates: {
+              position: true,
+              candidate: true,
+              votes: true,
+            },
+          },
+          organization: {
+            include: {
+              members: {
                 include: {
-                  vote: true,
+                  user: true,
                 },
               },
             },
           },
-          organization: true,
         },
         orderBy: {
           createdAt: "desc",
@@ -46,11 +52,19 @@ export const electionRouter = router({
             organizationId: organizationId,
           },
           include: {
-            positions: {
+            positions: true,
+            electionCandidate: {
               include: {
-                candidates: {
+                position: true,
+                candidate: true,
+                votes: true,
+              },
+            },
+            organization: {
+              include: {
+                members: {
                   include: {
-                    vote: true,
+                    user: true,
                   },
                 },
               },
@@ -78,16 +92,12 @@ export const electionRouter = router({
                 user: true,
               },
             },
-            positions: {
+            positions: true,
+            electionCandidate: {
               include: {
-                candidates: {
-                  orderBy: {
-                    createdAt: "asc",
-                  },
-                  include: {
-                    position: true,
-                  },
-                },
+                candidate: true,
+                votes: true,
+                position: true,
               },
             },
           },
@@ -122,14 +132,22 @@ export const electionRouter = router({
             organizationId: organizationId,
           },
           include: {
-            positions: {
+            electionCandidate: {
               include: {
-                candidates: true,
+                position: true,
+                candidate: true,
+                votes: true,
               },
             },
+            positions: true,
             vote: {
-              where: {
-                userId: userId,
+              where: { userId },
+              include: {
+                electionCandidate: {
+                  include: {
+                    position: true,
+                  },
+                },
               },
             },
           },
@@ -138,11 +156,13 @@ export const electionRouter = router({
           },
         });
 
-        // Now compute for each election whether user voted for all positions
         const electionsWithVotedAll = elections.map((e) => {
           const positionCount = e.positions.length;
-          // Get unique positionIds from votes in this election for this user
-          const votedPositionIds = new Set(e.vote.map((v) => v.positionId));
+          const votedPositionIds = new Set(
+            e.vote
+              .map((v) => v.electionCandidate?.position?.id)
+              .filter((id): id is string => !!id)
+          );
           const votedCount = votedPositionIds.size;
 
           return {
@@ -153,55 +173,6 @@ export const electionRouter = router({
         });
 
         return electionsWithVotedAll;
-      }),
-    hasUserVoted: protectedProcedure
-      .input(
-        z.object({
-          electionId: z.string().min(1),
-          userId: z.string().optional(),
-        })
-      )
-      .query(async ({ input, ctx }) => {
-        const { electionId, userId } = input;
-        const currentUserId = userId || ctx.session.user.id;
-
-        // Check if user has any votes in this election
-        const userVotes = await prisma.vote.findMany({
-          where: {
-            electionId,
-            userId: currentUserId,
-          },
-          include: {
-            candidate: true,
-          },
-        });
-
-        // Get election details to check total positions
-        const election = await prisma.election.findUnique({
-          where: { id: electionId },
-          include: {
-            positions: true,
-          },
-        });
-
-        if (!election) {
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Election not found",
-          });
-        }
-
-        const hasVoted = userVotes.length > 0;
-        const hasVotedAllPositions =
-          userVotes.length === election.positions.length;
-
-        return {
-          hasVoted,
-          hasVotedAllPositions,
-          votes: userVotes,
-          totalPositions: election.positions.length,
-          votedPositions: userVotes.length,
-        };
       }),
   }),
   delete: router({
@@ -356,6 +327,7 @@ export const electionRouter = router({
       )
       .mutation(async ({ input }) => {
         const { candidateId, positionId, electionId } = input;
+
         try {
           if (!candidateId) {
             throw new TRPCError({
@@ -384,7 +356,7 @@ export const electionRouter = router({
             throw new TRPCError({
               code: "BAD_REQUEST",
               message:
-                "Candidates can only be assigned to positions linked to upcoming elections.",
+                "Candidates can only be assigned to positions in upcoming elections.",
             });
           }
 
@@ -399,33 +371,37 @@ export const electionRouter = router({
             });
           }
 
-          if (candidate.positionId === positionId) {
+          const existing = await prisma.electionCandidate.findFirst({
+            where: { candidateId, electionId },
+          });
+
+          if (existing) {
             throw new TRPCError({
               code: "BAD_REQUEST",
-              message: "Candidate is already assigned to this position.",
+              message: "Candidate is already added to this election.",
             });
           }
 
-          const updatedCandidate = await prisma.candidate.update({
-            where: { id: candidateId },
+          const electionCandidate = await prisma.electionCandidate.create({
             data: {
+              electionId,
+              candidateId,
               positionId,
             },
             include: {
-              position: {
-                include: { election: true },
-              },
+              candidate: true,
+              election: true,
+              position: true,
             },
           });
 
-          return updatedCandidate;
+          return electionCandidate;
         } catch (err) {
-          if (err instanceof TRPCError) {
-            throw err;
-          }
+          if (err instanceof TRPCError) throw err;
+
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "Failed to update add candidate",
+            message: "Failed to add candidate to election.",
             cause: err,
           });
         }

@@ -395,6 +395,7 @@ export const ModelName = {
   Verification: 'Verification',
   Election: 'Election',
   Position: 'Position',
+  ElectionCandidate: 'ElectionCandidate',
   Candidate: 'Candidate',
   Vote: 'Vote',
   Organization: 'Organization',
@@ -415,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "election" | "position" | "candidate" | "vote" | "organization" | "organizationMember" | "rule"
+    modelProps: "user" | "session" | "account" | "verification" | "election" | "position" | "electionCandidate" | "candidate" | "vote" | "organization" | "organizationMember" | "rule"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -860,6 +861,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PositionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PositionCountAggregateOutputType> | number
+        }
+      }
+    }
+    ElectionCandidate: {
+      payload: Prisma.$ElectionCandidatePayload<ExtArgs>
+      fields: Prisma.ElectionCandidateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ElectionCandidateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ElectionCandidateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload>
+        }
+        findFirst: {
+          args: Prisma.ElectionCandidateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ElectionCandidateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload>
+        }
+        findMany: {
+          args: Prisma.ElectionCandidateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload>[]
+        }
+        create: {
+          args: Prisma.ElectionCandidateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload>
+        }
+        createMany: {
+          args: Prisma.ElectionCandidateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ElectionCandidateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload>[]
+        }
+        delete: {
+          args: Prisma.ElectionCandidateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload>
+        }
+        update: {
+          args: Prisma.ElectionCandidateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload>
+        }
+        deleteMany: {
+          args: Prisma.ElectionCandidateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ElectionCandidateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ElectionCandidateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload>[]
+        }
+        upsert: {
+          args: Prisma.ElectionCandidateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ElectionCandidatePayload>
+        }
+        aggregate: {
+          args: Prisma.ElectionCandidateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateElectionCandidate>
+        }
+        groupBy: {
+          args: Prisma.ElectionCandidateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ElectionCandidateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ElectionCandidateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ElectionCandidateCountAggregateOutputType> | number
         }
       }
     }
@@ -1363,6 +1438,16 @@ export const PositionScalarFieldEnum = {
 export type PositionScalarFieldEnum = (typeof PositionScalarFieldEnum)[keyof typeof PositionScalarFieldEnum]
 
 
+export const ElectionCandidateScalarFieldEnum = {
+  id: 'id',
+  electionId: 'electionId',
+  candidateId: 'candidateId',
+  positionId: 'positionId'
+} as const
+
+export type ElectionCandidateScalarFieldEnum = (typeof ElectionCandidateScalarFieldEnum)[keyof typeof ElectionCandidateScalarFieldEnum]
+
+
 export const CandidateScalarFieldEnum = {
   id: 'id',
   bio: 'bio',
@@ -1370,7 +1455,6 @@ export const CandidateScalarFieldEnum = {
   studentId: 'studentId',
   yearAndCourse: 'yearAndCourse',
   contact: 'contact',
-  positionId: 'positionId',
   organizationId: 'organizationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1382,10 +1466,9 @@ export type CandidateScalarFieldEnum = (typeof CandidateScalarFieldEnum)[keyof t
 export const VoteScalarFieldEnum = {
   id: 'id',
   electionId: 'electionId',
-  positionId: 'positionId',
-  candidateId: 'candidateId',
   userId: 'userId',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  electionCandidateId: 'electionCandidateId'
 } as const
 
 export type VoteScalarFieldEnum = (typeof VoteScalarFieldEnum)[keyof typeof VoteScalarFieldEnum]
@@ -1637,6 +1720,7 @@ export type GlobalOmitConfig = {
   verification?: Prisma.VerificationOmit
   election?: Prisma.ElectionOmit
   position?: Prisma.PositionOmit
+  electionCandidate?: Prisma.ElectionCandidateOmit
   candidate?: Prisma.CandidateOmit
   vote?: Prisma.VoteOmit
   organization?: Prisma.OrganizationOmit

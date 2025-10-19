@@ -33,6 +33,7 @@ export default function DeleteCandidateButton({
       onClick={async () => {
         mutateAsync(
           {
+            electionId: electionId,
             candidateId: id,
             positionId: positionId,
           },

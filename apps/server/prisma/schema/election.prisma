@@ -11,9 +11,10 @@ model Election {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   organizationId String
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  vote      Vote[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  vote              Vote[]
+  electionCandidate ElectionCandidate[]
 
   @@map("election")
 }
@@ -24,10 +25,24 @@ model Position {
   election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
   electionId String
 
-  candidates Candidate[]
-  vote       Vote[]
+  electionCandidate ElectionCandidate[]
 
   @@map("position")
+}
+
+model ElectionCandidate {
+  id          String    @id @default(cuid())
+  election    Election  @relation(fields: [electionId], references: [id])
+  electionId  String
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+  candidateId String
+
+  votes Vote[]
+
+  position   Position? @relation(fields: [positionId], references: [id])
+  positionId String?
+
+  @@map("election_candidate")
 }
 
 model Candidate {
@@ -38,15 +53,12 @@ model Candidate {
   yearAndCourse String
   contact       String
 
-  position   Position? @relation(fields: [positionId], references: [id], onDelete: Cascade)
-  positionId String?
-
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   organizationId String
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  vote      Vote[]
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  electionCandidate ElectionCandidate[]
 
   @@map("candidate")
 }
@@ -58,17 +70,15 @@ enum ElectionStatus {
 }
 
 model Vote {
-  id          String    @id @default(cuid()) @map("_id")
-  election    Election  @relation(fields: [electionId], references: [id], onDelete: Cascade)
-  electionId  String
-  position    Position  @relation(fields: [positionId], references: [id], onDelete: Cascade)
-  positionId  String
-  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  candidateId String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId      String
-  createdAt   DateTime  @default(now())
+  id                  String             @id @default(cuid()) @map("_id")
+  election            Election           @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  electionId          String
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId              String
+  createdAt           DateTime           @default(now())
+  electionCandidate   ElectionCandidate? @relation(fields: [electionCandidateId], references: [id])
+  electionCandidateId String?
 
-  @@unique([positionId, userId])
+  @@unique([electionId, userId, electionCandidateId])
   @@map("vote")
 }

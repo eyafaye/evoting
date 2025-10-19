@@ -42,7 +42,9 @@ import { ElectionSchema, formatDateLocal, positions } from "../_lib";
 import type {
   Candidate,
   Election,
+  ElectionCandidate,
   Position,
+  Vote,
 } from "../../../../../../../../server/prisma/generated/client";
 
 interface UpdateElectionDialogProps {
@@ -50,16 +52,14 @@ interface UpdateElectionDialogProps {
     Election,
     "createdAt" | "updatedAt" | "startDate" | "endDate"
   > & {
-    positions: Array<
-      Omit<Position, "createdAt" | "updatedAt"> & {
-        candidates: Array<
-          Omit<Candidate, "createdAt" | "updatedAt"> & {
-            createdAt: string;
-            updatedAt: string;
-          }
-        >;
+    electionCandidate: Array<
+      ElectionCandidate & {
+        position: Position;
+        candidate: Candidate;
+        vote: Array<Vote>;
       }
     >;
+    positions: Array<Position>;
     startDate: string;
     endDate: string;
     createdAt: string;
@@ -79,9 +79,26 @@ export function UpdateElectionDialog({
   const [isOpen, setIsOpen] = React.useState(false);
   const { mutateAsync } = useMutation(trpc.election.update.mutationOptions());
 
-  const hasCandidates = election.positions.some(
-    (p) => p.candidates?.length > 0
+  const positionsMap = election.electionCandidate.reduce(
+    (acc, ec) => {
+      if (!ec.position) return acc;
+      if (!acc[ec.position.id]) {
+        acc[ec.position.id] = {
+          id: ec.position.id,
+          name: ec.position.name,
+          candidates: [],
+        };
+      }
+      if (ec.candidate) {
+        acc[ec.position.id].candidates.push(ec.candidate);
+      }
+      return acc;
+    },
+    {} as Record<string, { id: string; name: string; candidates: any[] }>
   );
+
+  const propPositions = Object.values(positionsMap);
+  const hasCandidates = propPositions.some((p) => p.candidates.length > 0);
 
   const form = useForm({
     defaultValues: {

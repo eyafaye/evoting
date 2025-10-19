@@ -74,7 +74,12 @@ export default function Page() {
           <p className="text-gray-600">Track Election Results</p>
         </div>
       </div>
-      <DataTable columns={columns} data={transformedData} withSearch={false} />
+      <DataTable
+        columns={columns}
+        //@ts-ignore
+        data={transformedData}
+        withSearch={false}
+      />
     </div>
   );
 }

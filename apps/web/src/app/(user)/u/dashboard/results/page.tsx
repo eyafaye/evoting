@@ -27,13 +27,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import DetailsDialog from "@/app/(admin)/a/dashboard/results/_components/details-dialog";
 
 import FinalResultsDialog from "../_components/final-results-dialog";
 import { getStatusColor } from "../_lib";
 import type {
   Candidate,
   Election,
+  ElectionCandidate,
   Position,
   Vote,
 } from "../../../../../../../server/prisma/generated/client";
@@ -78,62 +78,11 @@ export default function ResultsPage() {
       </div>
       <div className="grid gap-6">
         {data.map((election) => (
-          <Card key={election.id}>
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="space-y-2">
-                  <CardTitle className="text-xl">{election.title}</CardTitle>
-                  <CardDescription>{election.description}</CardDescription>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Badge className={getStatusColor(election.status)}>
-                    {election.status}
-                  </Badge>
-                  {election.status === "COMPLETED" && (
-                    <DialogButton
-                      //@ts-ignore
-                      election={election}
-                    />
-                  )}
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
-                <div className="flex items-center space-x-2 text-gray-600">
-                  <Calendar className="h-4 w-4" />
-                  <span>
-                    {new Date(election.startDate).toLocaleDateString()} -{" "}
-                    {new Date(election.endDate).toLocaleDateString()}
-                  </span>
-                </div>
-                <div className="flex items-center space-x-2 text-gray-600">
-                  <Users className="h-4 w-4" />
-                  <span>{election.totalVotes} votes</span>
-                </div>
-                <div className="flex items-center space-x-2 text-gray-600">
-                  <Settings className="h-4 w-4" />
-                  <span>{election.positions.length} positions</span>
-                </div>
-              </div>
-              <div className="mt-4">
-                <h4 className="mb-2 text-sm font-medium text-gray-900">
-                  Positions:
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {election.positions.map((position) => (
-                    <Badge
-                      key={position.id}
-                      variant="outline"
-                      className="text-xs"
-                    >
-                      {position.name} ({position.candidates.length} candidates)
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <ElectionCard
+            key={election.id}
+            //@ts-ignore
+            election={election}
+          />
         ))}
       </div>
       {data.length === 0 && (
@@ -147,17 +96,104 @@ export default function ResultsPage() {
   );
 }
 
-interface ButtonProps {
+interface ElectionCardProps {
   election: Election & {
-    positions: Array<
-      Position & {
-        candidates: Array<
-          Candidate & {
-            vote: Array<Vote>;
-          }
-        >;
+    electionCandidate: Array<
+      ElectionCandidate & {
+        position: Position;
+        candidate: Candidate;
+        vote: Array<Vote>;
       }
     >;
+    positions: Array<Position>;
+  };
+}
+
+function ElectionCard({ election }: ElectionCardProps) {
+  const positionsMap = election.electionCandidate.reduce(
+    (acc, ec) => {
+      if (!ec.position) return acc;
+      if (!acc[ec.position.id]) {
+        acc[ec.position.id] = {
+          id: ec.position.id,
+          name: ec.position.name,
+          candidates: [],
+        };
+      }
+      if (ec.candidate) {
+        acc[ec.position.id].candidates.push(ec.candidate);
+      }
+      return acc;
+    },
+    {} as Record<string, { id: string; name: string; candidates: any[] }>
+  );
+
+  const positions = Object.values(positionsMap);
+  
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-start justify-between">
+          <div className="space-y-2">
+            <CardTitle className="text-xl">{election.title}</CardTitle>
+            <CardDescription>{election.description}</CardDescription>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Badge className={getStatusColor(election.status)}>
+              {election.status}
+            </Badge>
+            {election.status === "COMPLETED" && (
+              <DialogButton
+                //@ts-ignore
+                election={election}
+              />
+            )}
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
+          <div className="flex items-center space-x-2 text-gray-600">
+            <Calendar className="h-4 w-4" />
+            <span>
+              {new Date(election.startDate).toLocaleDateString()} -{" "}
+              {new Date(election.endDate).toLocaleDateString()}
+            </span>
+          </div>
+          <div className="flex items-center space-x-2 text-gray-600">
+            <Users className="h-4 w-4" />
+            <span>{election.totalVotes} votes</span>
+          </div>
+          <div className="flex items-center space-x-2 text-gray-600">
+            <Settings className="h-4 w-4" />
+            <span>{election.positions.length} positions</span>
+          </div>
+        </div>
+        <div className="mt-4">
+          <h4 className="mb-2 text-sm font-medium text-gray-900">Positions:</h4>
+          <div className="flex flex-wrap gap-2">
+            {positions.map((position) => (
+              <Badge key={position.id} variant="outline" className="text-xs">
+                {position.name} ({position.candidates.length} candidates)
+              </Badge>
+            ))}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+interface ButtonProps {
+  election: Election & {
+    electionCandidate: Array<
+      ElectionCandidate & {
+        position: Position;
+        candidate: Candidate;
+        vote: Array<Vote>;
+      }
+    >;
+    positions: Array<Position>;
   };
 }
 

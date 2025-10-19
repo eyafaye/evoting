@@ -25,6 +25,7 @@ export const ModelName = {
   Verification: 'Verification',
   Election: 'Election',
   Position: 'Position',
+  ElectionCandidate: 'ElectionCandidate',
   Candidate: 'Candidate',
   Vote: 'Vote',
   Organization: 'Organization',
@@ -138,6 +139,16 @@ export const PositionScalarFieldEnum = {
 export type PositionScalarFieldEnum = (typeof PositionScalarFieldEnum)[keyof typeof PositionScalarFieldEnum]
 
 
+export const ElectionCandidateScalarFieldEnum = {
+  id: 'id',
+  electionId: 'electionId',
+  candidateId: 'candidateId',
+  positionId: 'positionId'
+} as const
+
+export type ElectionCandidateScalarFieldEnum = (typeof ElectionCandidateScalarFieldEnum)[keyof typeof ElectionCandidateScalarFieldEnum]
+
+
 export const CandidateScalarFieldEnum = {
   id: 'id',
   bio: 'bio',
@@ -145,7 +156,6 @@ export const CandidateScalarFieldEnum = {
   studentId: 'studentId',
   yearAndCourse: 'yearAndCourse',
   contact: 'contact',
-  positionId: 'positionId',
   organizationId: 'organizationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -157,10 +167,9 @@ export type CandidateScalarFieldEnum = (typeof CandidateScalarFieldEnum)[keyof t
 export const VoteScalarFieldEnum = {
   id: 'id',
   electionId: 'electionId',
-  positionId: 'positionId',
-  candidateId: 'candidateId',
   userId: 'userId',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  electionCandidateId: 'electionCandidateId'
 } as const
 
 export type VoteScalarFieldEnum = (typeof VoteScalarFieldEnum)[keyof typeof VoteScalarFieldEnum]

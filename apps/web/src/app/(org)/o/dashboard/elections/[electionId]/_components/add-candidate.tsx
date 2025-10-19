@@ -36,26 +36,22 @@ import { Label } from "@/components/ui/label";
 
 import type {
   Candidate,
+  ElectionCandidate,
   Position,
 } from "../../../../../../../../../server/prisma/generated/client";
 
 interface AddCandidateProps {
   electionId: string;
-  position: Position & {
-    candidates: Array<
-      Omit<Candidate, "createdAt" | "updatedAt"> & {
-        createdAt: string;
-        updatedAt: string;
-      }
-    >;
-  };
+  position: Position;
   orgId: string;
+  electionCandidates: Array<ElectionCandidate>;
 }
 
 export default function AddCandidate({
   electionId,
   position,
   orgId,
+  electionCandidates,
 }: AddCandidateProps) {
   const qc = useQueryClient();
   const [value, setValue] = React.useState<Candidate | null>(null);
@@ -147,8 +143,10 @@ export default function AddCandidate({
                   <ComboboxEmpty>No candidates found.</ComboboxEmpty>
                   <ComboboxList>
                     {(item: Candidate) => {
-                      const isAlreadyInElection = position.candidates.some(
-                        (c) => c.id === item.id
+                      const isAlreadyInElection = electionCandidates.some(
+                        (ec) =>
+                          ec.positionId === position.id &&
+                          ec.candidateId === item.id
                       );
 
                       return (

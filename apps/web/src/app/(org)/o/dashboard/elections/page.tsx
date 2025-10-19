@@ -27,11 +27,19 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import CreateOrgDialog from "@/app/(admin)/a/dashboard/organizations/_components/create-org-dialog";
 
+import Restricted from "../_components/restricted";
+import type {
+  Candidate,
+  Election,
+  ElectionCandidate,
+  Position,
+  Vote,
+} from "../../../../../../../server/prisma/generated/client";
 import { CreateElectionDialog } from "./_components/create-election-dialog";
 import { UpdateElectionDialog } from "./_components/update-election-form";
 import { getStatusColor } from "./_lib";
-import Restricted from "../_components/restricted";
 
 export default function ElectionsPage() {
   const qc = useQueryClient();
@@ -44,13 +52,6 @@ export default function ElectionsPage() {
       }
     )
   );
-
-  const { mutateAsync, isPending } = useMutation(
-    trpc.election.update.mutationOptions()
-  );
-
-  const { mutateAsync: mutateAsyncDelete, isPending: isPendingDelete } =
-    useMutation(trpc.election.delete.id.mutationOptions());
 
   if (isLoading) {
     return (
@@ -87,177 +88,12 @@ export default function ElectionsPage() {
       </div>
       <div className="grid gap-6">
         {data.map((election) => (
-          <Card key={election.id}>
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="space-y-2">
-                  <CardTitle className="text-xl">{election.title}</CardTitle>
-                  <CardDescription>{election.description}</CardDescription>
-                </div>
-                <Badge
-                  className={getStatusColor(election.status)}
-                  variant="outline"
-                >
-                  {election.status.charAt(0).toUpperCase() +
-                    election.status.slice(1)}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
-                <div className="flex items-center space-x-2 text-gray-600">
-                  <Calendar className="h-4 w-4" />
-                  <span>
-                    {new Date(election.startDate).toLocaleDateString()} -{" "}
-                    {new Date(election.endDate).toLocaleDateString()}
-                  </span>
-                </div>
-                <div className="flex items-center space-x-2 text-gray-600">
-                  <Users className="h-4 w-4" />
-                  <span>{election.totalVotes} votes</span>
-                </div>
-                <div className="flex items-center space-x-2 text-gray-600">
-                  <Settings className="h-4 w-4" />
-                  <span>{election.positions.length} positions</span>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {election.positions.map((position) => (
-                  <Badge
-                    key={position.id}
-                    variant="secondary"
-                    className="text-xs"
-                  >
-                    {position.name}
-                  </Badge>
-                ))}
-              </div>
-              <div className="flex items-center justify-between border-t pt-2">
-                <div className="flex space-x-2">
-                  {election.status === "UPCOMING" && (
-                    <Button
-                      size="sm"
-                      disabled={
-                        isPending ||
-                        election.positions.every(
-                          (pos) => pos.candidates.length === 0
-                        )
-                      }
-                      onClick={async () => {
-                        await mutateAsync(
-                          {
-                            id: election.id,
-                            status: "ACTIVE",
-                          },
-                          {
-                            onSuccess: () => {
-                              qc.invalidateQueries({
-                                queryKey:
-                                  trpc.election.get.byOrganization.queryKey({
-                                    organizationId: orgId,
-                                  }),
-                              });
-                              toast.success("Election has officially started");
-                            },
-                            onError: (error) => {
-                              console.error(error);
-                              toast.error(error.message);
-                            },
-                          }
-                        );
-                      }}
-                      className="bg-green-600 hover:bg-green-700"
-                    >
-                      <Play />
-                      Start
-                    </Button>
-                  )}
-                  {election.status === "ACTIVE" && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={isPending}
-                      onClick={async () => {
-                        await mutateAsync(
-                          {
-                            id: election.id,
-                            status: "COMPLETED",
-                          },
-                          {
-                            onSuccess: () => {
-                              qc.invalidateQueries({
-                                queryKey:
-                                  trpc.election.get.byOrganization.queryKey({
-                                    organizationId: orgId,
-                                  }),
-                              });
-                              toast.success("Election updated successfully");
-                            },
-                            onError: (error) => {
-                              console.error(error);
-                              toast.error(error.message);
-                            },
-                          }
-                        );
-                      }}
-                    >
-                      <Pause />
-                      End
-                    </Button>
-                  )}
-                  {election.status !== "COMPLETED" && (
-                    <UpdateElectionDialog
-                      election={election}
-                      disabled={election.status === "ACTIVE"}
-                      orgId={orgId}
-                    />
-                  )}
-                  <Link
-                    href={`/o/dashboard/elections/${election.id}`}
-                    className={buttonVariants({
-                      variant: "outline",
-                      size: "sm",
-                    })}
-                  >
-                    View
-                  </Link>
-                </div>
-                {election.status === "UPCOMING" && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={isPendingDelete}
-                    onClick={async () => {
-                      await mutateAsyncDelete(
-                        {
-                          id: election.id,
-                        },
-                        {
-                          onSuccess: () => {
-                            qc.invalidateQueries({
-                              queryKey:
-                                trpc.election.get.byOrganization.queryKey({
-                                  organizationId: orgId,
-                                }),
-                            });
-                            toast.success("Election deleted successfully");
-                          },
-                          onError: (error) => {
-                            console.error(error);
-                            toast.error(error.message);
-                          },
-                        }
-                      );
-                    }}
-                    className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                  >
-                    <Trash2 />
-                    Delete
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+          <ElectionCard
+            key={election.id}
+            //@ts-ignore
+            election={election}
+            orgId={orgId}
+          />
         ))}
       </div>
       {data.length === 0 && (
@@ -271,5 +107,223 @@ export default function ElectionsPage() {
         </Card>
       )}
     </div>
+  );
+}
+
+interface ElectionCardProps {
+  election: Election & {
+    electionCandidate: Array<
+      ElectionCandidate & {
+        position: Position;
+        candidate: Candidate;
+        vote: Array<Vote>;
+      }
+    >;
+    positions: Array<Position>;
+  };
+  orgId: string;
+}
+
+function ElectionCard({ election, orgId }: ElectionCardProps) {
+  const qc = useQueryClient();
+  console.log(election);
+  const { mutateAsync, isPending } = useMutation(
+    trpc.election.update.mutationOptions()
+  );
+
+  const { mutateAsync: mutateAsyncDelete, isPending: isPendingDelete } =
+    useMutation(trpc.election.delete.id.mutationOptions());
+
+  const positionsMap = election.electionCandidate.reduce(
+    (acc, ec) => {
+      if (!ec.position) return acc;
+      if (!acc[ec.position.id]) {
+        acc[ec.position.id] = {
+          id: ec.position.id,
+          name: ec.position.name,
+          candidates: [],
+        };
+      }
+      if (ec.candidate) {
+        acc[ec.position.id].candidates.push(ec.candidate);
+      }
+      return acc;
+    },
+    {} as Record<string, { id: string; name: string; candidates: any[] }>
+  );
+
+  const positions = Object.values(positionsMap);
+
+  const positionsWithCandidates = election.positions.map((position) => {
+    const candidates = election.electionCandidate
+      .filter((ec) => ec.position?.id === position.id && ec.candidate)
+      .map((ec) => ec.candidate);
+    return {
+      id: position.id,
+      name: position.name,
+      candidates,
+    };
+  });
+
+  return (
+    <Card key={election.id}>
+      <CardHeader>
+        <div className="flex items-start justify-between">
+          <div className="space-y-2">
+            <CardTitle className="text-xl">{election.title}</CardTitle>
+            <CardDescription>{election.description}</CardDescription>
+          </div>
+          <Badge className={getStatusColor(election.status)} variant="outline">
+            {election.status.charAt(0).toUpperCase() + election.status.slice(1)}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
+          <div className="flex items-center space-x-2 text-gray-600">
+            <Calendar className="h-4 w-4" />
+            <span>
+              {new Date(election.startDate).toLocaleDateString()} -{" "}
+              {new Date(election.endDate).toLocaleDateString()}
+            </span>
+          </div>
+          <div className="flex items-center space-x-2 text-gray-600">
+            <Users className="h-4 w-4" />
+            <span>{election.totalVotes} votes</span>
+          </div>
+          <div className="flex items-center space-x-2 text-gray-600">
+            <Settings className="h-4 w-4" />
+            <span>{election.positions.length} positions</span>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {positions.map((position) => (
+            <Badge key={position.id} variant="outline" className="text-xs">
+              {position.name} ({position.candidates.length} candidates)
+            </Badge>
+          ))}
+        </div>
+        <div className="flex items-center justify-between border-t pt-2">
+          <div className="flex space-x-2">
+            {election.status === "UPCOMING" && (
+              <Button
+                size="sm"
+                disabled={
+                  isPending ||
+                  positionsWithCandidates.some((pos) => pos.candidates.length === 0)
+                }
+                onClick={async () => {
+                  await mutateAsync(
+                    {
+                      id: election.id,
+                      status: "ACTIVE",
+                    },
+                    {
+                      onSuccess: () => {
+                        qc.invalidateQueries({
+                          queryKey: trpc.election.get.byOrganization.queryKey({
+                            organizationId: orgId,
+                          }),
+                        });
+                        toast.success("Election has officially started");
+                      },
+                      onError: (error) => {
+                        console.error(error);
+                        toast.error(error.message);
+                      },
+                    }
+                  );
+                }}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                <Play />
+                Start
+              </Button>
+            )}
+            {election.status === "ACTIVE" && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isPending}
+                onClick={async () => {
+                  await mutateAsync(
+                    {
+                      id: election.id,
+                      status: "COMPLETED",
+                    },
+                    {
+                      onSuccess: () => {
+                        qc.invalidateQueries({
+                          queryKey: trpc.election.get.byOrganization.queryKey({
+                            organizationId: orgId,
+                          }),
+                        });
+                        toast.success("Election updated successfully");
+                      },
+                      onError: (error) => {
+                        console.error(error);
+                        toast.error(error.message);
+                      },
+                    }
+                  );
+                }}
+              >
+                <Pause />
+                End
+              </Button>
+            )}
+            {election.status !== "COMPLETED" && (
+              <UpdateElectionDialog
+                //@ts-ignore
+                election={election}
+                disabled={election.status === "ACTIVE"}
+                orgId={orgId}
+              />
+            )}
+            <Link
+              href={`/o/dashboard/elections/${election.id}`}
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+              })}
+            >
+              View
+            </Link>
+          </div>
+          {election.status === "UPCOMING" && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isPendingDelete}
+              onClick={async () => {
+                await mutateAsyncDelete(
+                  {
+                    id: election.id,
+                  },
+                  {
+                    onSuccess: () => {
+                      qc.invalidateQueries({
+                        queryKey: trpc.election.get.byOrganization.queryKey({
+                          organizationId: orgId,
+                        }),
+                      });
+                      toast.success("Election deleted successfully");
+                    },
+                    onError: (error) => {
+                      console.error(error);
+                      toast.error(error.message);
+                    },
+                  }
+                );
+              }}
+              className="text-red-600 hover:bg-red-50 hover:text-red-700"
+            >
+              <Trash2 />
+              Delete
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

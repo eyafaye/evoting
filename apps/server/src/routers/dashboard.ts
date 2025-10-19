@@ -23,11 +23,6 @@ export const dashboardRouter = router({
           take: 5,
           include: {
             organization: { select: { id: true, name: true, shortName: true } },
-            positions: {
-              include: {
-                candidates: true,
-              },
-            },
           },
         });
 

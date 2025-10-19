@@ -2,15 +2,17 @@
 
 import * as React from "react";
 import { trpc } from "@/utils/trpc";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   BuildingIcon,
   Copy,
   Image,
+  Loader2,
   MoreHorizontal,
   Pen,
   PenBox,
+  Trash,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -107,8 +109,12 @@ export const columns: ColumnDef<Candidate>[] = [
     id: "actions",
     cell: ({ row }) => {
       const candidate = row.original;
+      const qc = useQueryClient();
       const menuTriggerRef = React.useRef<HTMLButtonElement>(null);
       const [editDialogOpen, setEditDialogOpen] = React.useState(false);
+
+      const { mutateAsync: mutateAsyncRemove, isPending: isPendingRemoval } =
+        useMutation(trpc.candidate.delete.id.mutationOptions());
 
       return (
         <React.Fragment>
@@ -128,6 +134,38 @@ export const columns: ColumnDef<Candidate>[] = [
                   <Pen />
                   <span>Edit</span>
                 </DropdownMenuItem>
+                {/* <DropdownMenuItem
+                  closeOnClick={false}
+                  variant="destructive"
+                  disabled={isPendingRemoval}
+                  onClick={async () => {
+                    await mutateAsyncRemove(
+                      { id: candidate.id },
+                      {
+                        onSuccess: () => {
+                          qc.invalidateQueries({
+                            queryKey:
+                              trpc.candidate.get.byOrganization.queryKey({
+                                organizationId: candidate.organizationId,
+                              }),
+                          });
+                          toast.success("Candidate deleted successfully");
+                        },
+                        onError: (error) => {
+                          console.error(error);
+                          toast.error(error.message);
+                        },
+                      }
+                    );
+                  }}
+                >
+                  {isPendingRemoval ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <Trash />
+                  )}
+                  Delete
+                </DropdownMenuItem> */}
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>

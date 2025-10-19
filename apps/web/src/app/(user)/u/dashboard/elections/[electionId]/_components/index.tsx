@@ -86,12 +86,17 @@ export default function Page({ id }: PageProps) {
   const getCandidatesForPosition = (positionId: string) => {
     if (!election) return [];
     const position = election.positions.find((p) => p.id === positionId);
-    return position?.candidates || [];
-  };
+    if (!position) return [];
 
-  if (isLoading || isPending) {
-    return <Loader />;
-  }
+    return election.electionCandidate
+      .filter((ec) => ec.position?.id === positionId)
+      .map((ec) => ({
+        ...ec.candidate,
+        position: ec.position,
+        createdAt: ec.candidate.createdAt.toString(),
+        updatedAt: ec.candidate.updatedAt.toString(),
+      }));
+  };
 
   if (!election || election.organizationId !== orgId) {
     return (
@@ -359,7 +364,7 @@ export default function Page({ id }: PageProps) {
                     handleCandidateSelect(position.id, value as string);
                   }}
                 >
-                  {position.candidates.map((candidate) => (
+                  {getCandidatesForPosition(position.id).map((candidate) => (
                     <CandidateCard
                       key={candidate.id}
                       candidate={candidate}

@@ -74,6 +74,11 @@ export type Election = Prisma.ElectionModel
  */
 export type Position = Prisma.PositionModel
 /**
+ * Model ElectionCandidate
+ * 
+ */
+export type ElectionCandidate = Prisma.ElectionCandidateModel
+/**
  * Model Candidate
  * 
  */

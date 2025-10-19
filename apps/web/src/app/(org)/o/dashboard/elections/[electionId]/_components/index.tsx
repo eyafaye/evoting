@@ -121,44 +121,49 @@ export default function Page({ id }: PageProps) {
                     position={position}
                     electionId={id}
                     orgId={orgId}
+                    electionCandidates={data.electionCandidate}
                   />
                 )}
               </div>
             </CardHeader>
             <CardContent>
-              {position.candidates.length === 0 ? (
+              {data.electionCandidate.filter(
+                (ec) => ec.positionId === position.id
+              ).length === 0 ? (
                 <p className="py-4 text-center text-gray-500">
                   No candidates yet
                 </p>
               ) : (
                 <div className="grid gap-4">
-                  {position.candidates.map((candidate) => {
-                    const maxLength = 100;
-                    const text = candidate.bio;
-                    const truncated =
-                      text.length > maxLength
-                        ? text.slice(0, maxLength) + "..."
-                        : text;
-                    return (
-                      <div
-                        key={candidate.id}
-                        className="flex items-start justify-between rounded-lg border p-4"
-                      >
-                        <div className="space-y-2">
-                          <h4 className="font-medium">{candidate.name}</h4>
-                          <div className="text-sm">
-                            <p>
-                              <span className="font-medium">Year:</span>{" "}
-                              {candidate.yearAndCourse}
-                            </p>
-                          </div>
-                          <div className="text-sm">
-                            <p>
-                              <span className="font-medium">Bio:</span>{" "}
-                              {truncated}
-                            </p>
-                          </div>
-                          {/* {candidate.party && (
+                  {data.electionCandidate
+                    .filter((ec) => ec.positionId === position.id)
+                    .map(({ candidate }) => {
+                      const maxLength = 100;
+                      const text = candidate.bio;
+                      const truncated =
+                        text.length > maxLength
+                          ? text.slice(0, maxLength) + "..."
+                          : text;
+                      return (
+                        <div
+                          key={candidate.id}
+                          className="flex items-start justify-between rounded-lg border p-4"
+                        >
+                          <div className="space-y-2">
+                            <h4 className="font-medium">{candidate.name}</h4>
+                            <div className="text-sm">
+                              <p>
+                                <span className="font-medium">Year:</span>{" "}
+                                {candidate.yearAndCourse}
+                              </p>
+                            </div>
+                            <div className="text-sm">
+                              <p>
+                                <span className="font-medium">Bio:</span>{" "}
+                                {truncated}
+                              </p>
+                            </div>
+                            {/* {candidate.party && (
                           <Badge
                             variant="secondary"
                             className="bg-primary/10 text-primary hover:bg-primary/20 font-medium"
@@ -167,21 +172,20 @@ export default function Page({ id }: PageProps) {
                             {candidate.party}
                           </Badge>
                         )} */}
-                        </div>
-                        <div className="flex space-x-2">
-                          {data.status === "UPCOMING" &&
-                            candidate.positionId && (
+                          </div>
+                          <div className="flex space-x-2">
+                            {data.status === "UPCOMING" && (
                               <DeleteCandidateButton
                                 id={candidate.id}
                                 electionId={id}
-                                positionId={candidate.positionId}
+                                positionId={position.id}
                                 orgId={orgId}
                               />
                             )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
               )}
             </CardContent>

@@ -26,28 +26,25 @@ export type AggregateVote = {
 export type VoteMinAggregateOutputType = {
   id: string | null
   electionId: string | null
-  positionId: string | null
-  candidateId: string | null
   userId: string | null
   createdAt: Date | null
+  electionCandidateId: string | null
 }
 
 export type VoteMaxAggregateOutputType = {
   id: string | null
   electionId: string | null
-  positionId: string | null
-  candidateId: string | null
   userId: string | null
   createdAt: Date | null
+  electionCandidateId: string | null
 }
 
 export type VoteCountAggregateOutputType = {
   id: number
   electionId: number
-  positionId: number
-  candidateId: number
   userId: number
   createdAt: number
+  electionCandidateId: number
   _all: number
 }
 
@@ -55,28 +52,25 @@ export type VoteCountAggregateOutputType = {
 export type VoteMinAggregateInputType = {
   id?: true
   electionId?: true
-  positionId?: true
-  candidateId?: true
   userId?: true
   createdAt?: true
+  electionCandidateId?: true
 }
 
 export type VoteMaxAggregateInputType = {
   id?: true
   electionId?: true
-  positionId?: true
-  candidateId?: true
   userId?: true
   createdAt?: true
+  electionCandidateId?: true
 }
 
 export type VoteCountAggregateInputType = {
   id?: true
   electionId?: true
-  positionId?: true
-  candidateId?: true
   userId?: true
   createdAt?: true
+  electionCandidateId?: true
   _all?: true
 }
 
@@ -155,10 +149,9 @@ export type VoteGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type VoteGroupByOutputType = {
   id: string
   electionId: string
-  positionId: string
-  candidateId: string
   userId: string
   createdAt: Date
+  electionCandidateId: string | null
   _count: VoteCountAggregateOutputType | null
   _min: VoteMinAggregateOutputType | null
   _max: VoteMaxAggregateOutputType | null
@@ -185,53 +178,46 @@ export type VoteWhereInput = {
   NOT?: Prisma.VoteWhereInput | Prisma.VoteWhereInput[]
   id?: Prisma.StringFilter<"Vote"> | string
   electionId?: Prisma.StringFilter<"Vote"> | string
-  positionId?: Prisma.StringFilter<"Vote"> | string
-  candidateId?: Prisma.StringFilter<"Vote"> | string
   userId?: Prisma.StringFilter<"Vote"> | string
   createdAt?: Prisma.DateTimeFilter<"Vote"> | Date | string
+  electionCandidateId?: Prisma.StringNullableFilter<"Vote"> | string | null
   election?: Prisma.XOR<Prisma.ElectionScalarRelationFilter, Prisma.ElectionWhereInput>
-  position?: Prisma.XOR<Prisma.PositionScalarRelationFilter, Prisma.PositionWhereInput>
-  candidate?: Prisma.XOR<Prisma.CandidateScalarRelationFilter, Prisma.CandidateWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  electionCandidate?: Prisma.XOR<Prisma.ElectionCandidateNullableScalarRelationFilter, Prisma.ElectionCandidateWhereInput> | null
 }
 
 export type VoteOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   electionId?: Prisma.SortOrder
-  positionId?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  electionCandidateId?: Prisma.SortOrderInput | Prisma.SortOrder
   election?: Prisma.ElectionOrderByWithRelationInput
-  position?: Prisma.PositionOrderByWithRelationInput
-  candidate?: Prisma.CandidateOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
+  electionCandidate?: Prisma.ElectionCandidateOrderByWithRelationInput
 }
 
 export type VoteWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  positionId_userId?: Prisma.VotePositionIdUserIdCompoundUniqueInput
+  electionId_userId_electionCandidateId?: Prisma.VoteElectionIdUserIdElectionCandidateIdCompoundUniqueInput
   AND?: Prisma.VoteWhereInput | Prisma.VoteWhereInput[]
   OR?: Prisma.VoteWhereInput[]
   NOT?: Prisma.VoteWhereInput | Prisma.VoteWhereInput[]
   electionId?: Prisma.StringFilter<"Vote"> | string
-  positionId?: Prisma.StringFilter<"Vote"> | string
-  candidateId?: Prisma.StringFilter<"Vote"> | string
   userId?: Prisma.StringFilter<"Vote"> | string
   createdAt?: Prisma.DateTimeFilter<"Vote"> | Date | string
+  electionCandidateId?: Prisma.StringNullableFilter<"Vote"> | string | null
   election?: Prisma.XOR<Prisma.ElectionScalarRelationFilter, Prisma.ElectionWhereInput>
-  position?: Prisma.XOR<Prisma.PositionScalarRelationFilter, Prisma.PositionWhereInput>
-  candidate?: Prisma.XOR<Prisma.CandidateScalarRelationFilter, Prisma.CandidateWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id" | "positionId_userId">
+  electionCandidate?: Prisma.XOR<Prisma.ElectionCandidateNullableScalarRelationFilter, Prisma.ElectionCandidateWhereInput> | null
+}, "id" | "electionId_userId_electionCandidateId">
 
 export type VoteOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   electionId?: Prisma.SortOrder
-  positionId?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  electionCandidateId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.VoteCountOrderByAggregateInput
   _max?: Prisma.VoteMaxOrderByAggregateInput
   _min?: Prisma.VoteMinOrderByAggregateInput
@@ -243,55 +229,49 @@ export type VoteScalarWhereWithAggregatesInput = {
   NOT?: Prisma.VoteScalarWhereWithAggregatesInput | Prisma.VoteScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Vote"> | string
   electionId?: Prisma.StringWithAggregatesFilter<"Vote"> | string
-  positionId?: Prisma.StringWithAggregatesFilter<"Vote"> | string
-  candidateId?: Prisma.StringWithAggregatesFilter<"Vote"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Vote"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Vote"> | Date | string
+  electionCandidateId?: Prisma.StringNullableWithAggregatesFilter<"Vote"> | string | null
 }
 
 export type VoteCreateInput = {
   id?: string
   createdAt?: Date | string
   election: Prisma.ElectionCreateNestedOneWithoutVoteInput
-  position: Prisma.PositionCreateNestedOneWithoutVoteInput
-  candidate: Prisma.CandidateCreateNestedOneWithoutVoteInput
   user: Prisma.UserCreateNestedOneWithoutVotesInput
+  electionCandidate?: Prisma.ElectionCandidateCreateNestedOneWithoutVotesInput
 }
 
 export type VoteUncheckedCreateInput = {
   id?: string
   electionId: string
-  positionId: string
-  candidateId: string
   userId: string
   createdAt?: Date | string
+  electionCandidateId?: string | null
 }
 
 export type VoteUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   election?: Prisma.ElectionUpdateOneRequiredWithoutVoteNestedInput
-  position?: Prisma.PositionUpdateOneRequiredWithoutVoteNestedInput
-  candidate?: Prisma.CandidateUpdateOneRequiredWithoutVoteNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutVotesNestedInput
+  electionCandidate?: Prisma.ElectionCandidateUpdateOneWithoutVotesNestedInput
 }
 
 export type VoteUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   electionId?: Prisma.StringFieldUpdateOperationsInput | string
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
-  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  electionCandidateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type VoteCreateManyInput = {
   id?: string
   electionId: string
-  positionId: string
-  candidateId: string
   userId: string
   createdAt?: Date | string
+  electionCandidateId?: string | null
 }
 
 export type VoteUpdateManyMutationInput = {
@@ -302,10 +282,9 @@ export type VoteUpdateManyMutationInput = {
 export type VoteUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   electionId?: Prisma.StringFieldUpdateOperationsInput | string
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
-  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  electionCandidateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type VoteListRelationFilter = {
@@ -318,36 +297,34 @@ export type VoteOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type VotePositionIdUserIdCompoundUniqueInput = {
-  positionId: string
+export type VoteElectionIdUserIdElectionCandidateIdCompoundUniqueInput = {
+  electionId: string
   userId: string
+  electionCandidateId: string
 }
 
 export type VoteCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   electionId?: Prisma.SortOrder
-  positionId?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  electionCandidateId?: Prisma.SortOrder
 }
 
 export type VoteMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   electionId?: Prisma.SortOrder
-  positionId?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  electionCandidateId?: Prisma.SortOrder
 }
 
 export type VoteMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   electionId?: Prisma.SortOrder
-  positionId?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  electionCandidateId?: Prisma.SortOrder
 }
 
 export type VoteCreateNestedManyWithoutUserInput = {
@@ -434,87 +411,45 @@ export type VoteUncheckedUpdateManyWithoutElectionNestedInput = {
   deleteMany?: Prisma.VoteScalarWhereInput | Prisma.VoteScalarWhereInput[]
 }
 
-export type VoteCreateNestedManyWithoutPositionInput = {
-  create?: Prisma.XOR<Prisma.VoteCreateWithoutPositionInput, Prisma.VoteUncheckedCreateWithoutPositionInput> | Prisma.VoteCreateWithoutPositionInput[] | Prisma.VoteUncheckedCreateWithoutPositionInput[]
-  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutPositionInput | Prisma.VoteCreateOrConnectWithoutPositionInput[]
-  createMany?: Prisma.VoteCreateManyPositionInputEnvelope
+export type VoteCreateNestedManyWithoutElectionCandidateInput = {
+  create?: Prisma.XOR<Prisma.VoteCreateWithoutElectionCandidateInput, Prisma.VoteUncheckedCreateWithoutElectionCandidateInput> | Prisma.VoteCreateWithoutElectionCandidateInput[] | Prisma.VoteUncheckedCreateWithoutElectionCandidateInput[]
+  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutElectionCandidateInput | Prisma.VoteCreateOrConnectWithoutElectionCandidateInput[]
+  createMany?: Prisma.VoteCreateManyElectionCandidateInputEnvelope
   connect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
 }
 
-export type VoteUncheckedCreateNestedManyWithoutPositionInput = {
-  create?: Prisma.XOR<Prisma.VoteCreateWithoutPositionInput, Prisma.VoteUncheckedCreateWithoutPositionInput> | Prisma.VoteCreateWithoutPositionInput[] | Prisma.VoteUncheckedCreateWithoutPositionInput[]
-  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutPositionInput | Prisma.VoteCreateOrConnectWithoutPositionInput[]
-  createMany?: Prisma.VoteCreateManyPositionInputEnvelope
+export type VoteUncheckedCreateNestedManyWithoutElectionCandidateInput = {
+  create?: Prisma.XOR<Prisma.VoteCreateWithoutElectionCandidateInput, Prisma.VoteUncheckedCreateWithoutElectionCandidateInput> | Prisma.VoteCreateWithoutElectionCandidateInput[] | Prisma.VoteUncheckedCreateWithoutElectionCandidateInput[]
+  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutElectionCandidateInput | Prisma.VoteCreateOrConnectWithoutElectionCandidateInput[]
+  createMany?: Prisma.VoteCreateManyElectionCandidateInputEnvelope
   connect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
 }
 
-export type VoteUpdateManyWithoutPositionNestedInput = {
-  create?: Prisma.XOR<Prisma.VoteCreateWithoutPositionInput, Prisma.VoteUncheckedCreateWithoutPositionInput> | Prisma.VoteCreateWithoutPositionInput[] | Prisma.VoteUncheckedCreateWithoutPositionInput[]
-  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutPositionInput | Prisma.VoteCreateOrConnectWithoutPositionInput[]
-  upsert?: Prisma.VoteUpsertWithWhereUniqueWithoutPositionInput | Prisma.VoteUpsertWithWhereUniqueWithoutPositionInput[]
-  createMany?: Prisma.VoteCreateManyPositionInputEnvelope
+export type VoteUpdateManyWithoutElectionCandidateNestedInput = {
+  create?: Prisma.XOR<Prisma.VoteCreateWithoutElectionCandidateInput, Prisma.VoteUncheckedCreateWithoutElectionCandidateInput> | Prisma.VoteCreateWithoutElectionCandidateInput[] | Prisma.VoteUncheckedCreateWithoutElectionCandidateInput[]
+  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutElectionCandidateInput | Prisma.VoteCreateOrConnectWithoutElectionCandidateInput[]
+  upsert?: Prisma.VoteUpsertWithWhereUniqueWithoutElectionCandidateInput | Prisma.VoteUpsertWithWhereUniqueWithoutElectionCandidateInput[]
+  createMany?: Prisma.VoteCreateManyElectionCandidateInputEnvelope
   set?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
   disconnect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
   delete?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
   connect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  update?: Prisma.VoteUpdateWithWhereUniqueWithoutPositionInput | Prisma.VoteUpdateWithWhereUniqueWithoutPositionInput[]
-  updateMany?: Prisma.VoteUpdateManyWithWhereWithoutPositionInput | Prisma.VoteUpdateManyWithWhereWithoutPositionInput[]
+  update?: Prisma.VoteUpdateWithWhereUniqueWithoutElectionCandidateInput | Prisma.VoteUpdateWithWhereUniqueWithoutElectionCandidateInput[]
+  updateMany?: Prisma.VoteUpdateManyWithWhereWithoutElectionCandidateInput | Prisma.VoteUpdateManyWithWhereWithoutElectionCandidateInput[]
   deleteMany?: Prisma.VoteScalarWhereInput | Prisma.VoteScalarWhereInput[]
 }
 
-export type VoteUncheckedUpdateManyWithoutPositionNestedInput = {
-  create?: Prisma.XOR<Prisma.VoteCreateWithoutPositionInput, Prisma.VoteUncheckedCreateWithoutPositionInput> | Prisma.VoteCreateWithoutPositionInput[] | Prisma.VoteUncheckedCreateWithoutPositionInput[]
-  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutPositionInput | Prisma.VoteCreateOrConnectWithoutPositionInput[]
-  upsert?: Prisma.VoteUpsertWithWhereUniqueWithoutPositionInput | Prisma.VoteUpsertWithWhereUniqueWithoutPositionInput[]
-  createMany?: Prisma.VoteCreateManyPositionInputEnvelope
+export type VoteUncheckedUpdateManyWithoutElectionCandidateNestedInput = {
+  create?: Prisma.XOR<Prisma.VoteCreateWithoutElectionCandidateInput, Prisma.VoteUncheckedCreateWithoutElectionCandidateInput> | Prisma.VoteCreateWithoutElectionCandidateInput[] | Prisma.VoteUncheckedCreateWithoutElectionCandidateInput[]
+  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutElectionCandidateInput | Prisma.VoteCreateOrConnectWithoutElectionCandidateInput[]
+  upsert?: Prisma.VoteUpsertWithWhereUniqueWithoutElectionCandidateInput | Prisma.VoteUpsertWithWhereUniqueWithoutElectionCandidateInput[]
+  createMany?: Prisma.VoteCreateManyElectionCandidateInputEnvelope
   set?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
   disconnect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
   delete?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
   connect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  update?: Prisma.VoteUpdateWithWhereUniqueWithoutPositionInput | Prisma.VoteUpdateWithWhereUniqueWithoutPositionInput[]
-  updateMany?: Prisma.VoteUpdateManyWithWhereWithoutPositionInput | Prisma.VoteUpdateManyWithWhereWithoutPositionInput[]
-  deleteMany?: Prisma.VoteScalarWhereInput | Prisma.VoteScalarWhereInput[]
-}
-
-export type VoteCreateNestedManyWithoutCandidateInput = {
-  create?: Prisma.XOR<Prisma.VoteCreateWithoutCandidateInput, Prisma.VoteUncheckedCreateWithoutCandidateInput> | Prisma.VoteCreateWithoutCandidateInput[] | Prisma.VoteUncheckedCreateWithoutCandidateInput[]
-  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutCandidateInput | Prisma.VoteCreateOrConnectWithoutCandidateInput[]
-  createMany?: Prisma.VoteCreateManyCandidateInputEnvelope
-  connect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-}
-
-export type VoteUncheckedCreateNestedManyWithoutCandidateInput = {
-  create?: Prisma.XOR<Prisma.VoteCreateWithoutCandidateInput, Prisma.VoteUncheckedCreateWithoutCandidateInput> | Prisma.VoteCreateWithoutCandidateInput[] | Prisma.VoteUncheckedCreateWithoutCandidateInput[]
-  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutCandidateInput | Prisma.VoteCreateOrConnectWithoutCandidateInput[]
-  createMany?: Prisma.VoteCreateManyCandidateInputEnvelope
-  connect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-}
-
-export type VoteUpdateManyWithoutCandidateNestedInput = {
-  create?: Prisma.XOR<Prisma.VoteCreateWithoutCandidateInput, Prisma.VoteUncheckedCreateWithoutCandidateInput> | Prisma.VoteCreateWithoutCandidateInput[] | Prisma.VoteUncheckedCreateWithoutCandidateInput[]
-  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutCandidateInput | Prisma.VoteCreateOrConnectWithoutCandidateInput[]
-  upsert?: Prisma.VoteUpsertWithWhereUniqueWithoutCandidateInput | Prisma.VoteUpsertWithWhereUniqueWithoutCandidateInput[]
-  createMany?: Prisma.VoteCreateManyCandidateInputEnvelope
-  set?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  disconnect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  delete?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  connect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  update?: Prisma.VoteUpdateWithWhereUniqueWithoutCandidateInput | Prisma.VoteUpdateWithWhereUniqueWithoutCandidateInput[]
-  updateMany?: Prisma.VoteUpdateManyWithWhereWithoutCandidateInput | Prisma.VoteUpdateManyWithWhereWithoutCandidateInput[]
-  deleteMany?: Prisma.VoteScalarWhereInput | Prisma.VoteScalarWhereInput[]
-}
-
-export type VoteUncheckedUpdateManyWithoutCandidateNestedInput = {
-  create?: Prisma.XOR<Prisma.VoteCreateWithoutCandidateInput, Prisma.VoteUncheckedCreateWithoutCandidateInput> | Prisma.VoteCreateWithoutCandidateInput[] | Prisma.VoteUncheckedCreateWithoutCandidateInput[]
-  connectOrCreate?: Prisma.VoteCreateOrConnectWithoutCandidateInput | Prisma.VoteCreateOrConnectWithoutCandidateInput[]
-  upsert?: Prisma.VoteUpsertWithWhereUniqueWithoutCandidateInput | Prisma.VoteUpsertWithWhereUniqueWithoutCandidateInput[]
-  createMany?: Prisma.VoteCreateManyCandidateInputEnvelope
-  set?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  disconnect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  delete?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  connect?: Prisma.VoteWhereUniqueInput | Prisma.VoteWhereUniqueInput[]
-  update?: Prisma.VoteUpdateWithWhereUniqueWithoutCandidateInput | Prisma.VoteUpdateWithWhereUniqueWithoutCandidateInput[]
-  updateMany?: Prisma.VoteUpdateManyWithWhereWithoutCandidateInput | Prisma.VoteUpdateManyWithWhereWithoutCandidateInput[]
+  update?: Prisma.VoteUpdateWithWhereUniqueWithoutElectionCandidateInput | Prisma.VoteUpdateWithWhereUniqueWithoutElectionCandidateInput[]
+  updateMany?: Prisma.VoteUpdateManyWithWhereWithoutElectionCandidateInput | Prisma.VoteUpdateManyWithWhereWithoutElectionCandidateInput[]
   deleteMany?: Prisma.VoteScalarWhereInput | Prisma.VoteScalarWhereInput[]
 }
 
@@ -522,16 +457,14 @@ export type VoteCreateWithoutUserInput = {
   id?: string
   createdAt?: Date | string
   election: Prisma.ElectionCreateNestedOneWithoutVoteInput
-  position: Prisma.PositionCreateNestedOneWithoutVoteInput
-  candidate: Prisma.CandidateCreateNestedOneWithoutVoteInput
+  electionCandidate?: Prisma.ElectionCandidateCreateNestedOneWithoutVotesInput
 }
 
 export type VoteUncheckedCreateWithoutUserInput = {
   id?: string
   electionId: string
-  positionId: string
-  candidateId: string
   createdAt?: Date | string
+  electionCandidateId?: string | null
 }
 
 export type VoteCreateOrConnectWithoutUserInput = {
@@ -566,26 +499,23 @@ export type VoteScalarWhereInput = {
   NOT?: Prisma.VoteScalarWhereInput | Prisma.VoteScalarWhereInput[]
   id?: Prisma.StringFilter<"Vote"> | string
   electionId?: Prisma.StringFilter<"Vote"> | string
-  positionId?: Prisma.StringFilter<"Vote"> | string
-  candidateId?: Prisma.StringFilter<"Vote"> | string
   userId?: Prisma.StringFilter<"Vote"> | string
   createdAt?: Prisma.DateTimeFilter<"Vote"> | Date | string
+  electionCandidateId?: Prisma.StringNullableFilter<"Vote"> | string | null
 }
 
 export type VoteCreateWithoutElectionInput = {
   id?: string
   createdAt?: Date | string
-  position: Prisma.PositionCreateNestedOneWithoutVoteInput
-  candidate: Prisma.CandidateCreateNestedOneWithoutVoteInput
   user: Prisma.UserCreateNestedOneWithoutVotesInput
+  electionCandidate?: Prisma.ElectionCandidateCreateNestedOneWithoutVotesInput
 }
 
 export type VoteUncheckedCreateWithoutElectionInput = {
   id?: string
-  positionId: string
-  candidateId: string
   userId: string
   createdAt?: Date | string
+  electionCandidateId?: string | null
 }
 
 export type VoteCreateOrConnectWithoutElectionInput = {
@@ -614,214 +544,126 @@ export type VoteUpdateManyWithWhereWithoutElectionInput = {
   data: Prisma.XOR<Prisma.VoteUpdateManyMutationInput, Prisma.VoteUncheckedUpdateManyWithoutElectionInput>
 }
 
-export type VoteCreateWithoutPositionInput = {
+export type VoteCreateWithoutElectionCandidateInput = {
   id?: string
   createdAt?: Date | string
   election: Prisma.ElectionCreateNestedOneWithoutVoteInput
-  candidate: Prisma.CandidateCreateNestedOneWithoutVoteInput
   user: Prisma.UserCreateNestedOneWithoutVotesInput
 }
 
-export type VoteUncheckedCreateWithoutPositionInput = {
+export type VoteUncheckedCreateWithoutElectionCandidateInput = {
   id?: string
   electionId: string
-  candidateId: string
   userId: string
   createdAt?: Date | string
 }
 
-export type VoteCreateOrConnectWithoutPositionInput = {
+export type VoteCreateOrConnectWithoutElectionCandidateInput = {
   where: Prisma.VoteWhereUniqueInput
-  create: Prisma.XOR<Prisma.VoteCreateWithoutPositionInput, Prisma.VoteUncheckedCreateWithoutPositionInput>
+  create: Prisma.XOR<Prisma.VoteCreateWithoutElectionCandidateInput, Prisma.VoteUncheckedCreateWithoutElectionCandidateInput>
 }
 
-export type VoteCreateManyPositionInputEnvelope = {
-  data: Prisma.VoteCreateManyPositionInput | Prisma.VoteCreateManyPositionInput[]
+export type VoteCreateManyElectionCandidateInputEnvelope = {
+  data: Prisma.VoteCreateManyElectionCandidateInput | Prisma.VoteCreateManyElectionCandidateInput[]
   skipDuplicates?: boolean
 }
 
-export type VoteUpsertWithWhereUniqueWithoutPositionInput = {
+export type VoteUpsertWithWhereUniqueWithoutElectionCandidateInput = {
   where: Prisma.VoteWhereUniqueInput
-  update: Prisma.XOR<Prisma.VoteUpdateWithoutPositionInput, Prisma.VoteUncheckedUpdateWithoutPositionInput>
-  create: Prisma.XOR<Prisma.VoteCreateWithoutPositionInput, Prisma.VoteUncheckedCreateWithoutPositionInput>
+  update: Prisma.XOR<Prisma.VoteUpdateWithoutElectionCandidateInput, Prisma.VoteUncheckedUpdateWithoutElectionCandidateInput>
+  create: Prisma.XOR<Prisma.VoteCreateWithoutElectionCandidateInput, Prisma.VoteUncheckedCreateWithoutElectionCandidateInput>
 }
 
-export type VoteUpdateWithWhereUniqueWithoutPositionInput = {
+export type VoteUpdateWithWhereUniqueWithoutElectionCandidateInput = {
   where: Prisma.VoteWhereUniqueInput
-  data: Prisma.XOR<Prisma.VoteUpdateWithoutPositionInput, Prisma.VoteUncheckedUpdateWithoutPositionInput>
+  data: Prisma.XOR<Prisma.VoteUpdateWithoutElectionCandidateInput, Prisma.VoteUncheckedUpdateWithoutElectionCandidateInput>
 }
 
-export type VoteUpdateManyWithWhereWithoutPositionInput = {
+export type VoteUpdateManyWithWhereWithoutElectionCandidateInput = {
   where: Prisma.VoteScalarWhereInput
-  data: Prisma.XOR<Prisma.VoteUpdateManyMutationInput, Prisma.VoteUncheckedUpdateManyWithoutPositionInput>
-}
-
-export type VoteCreateWithoutCandidateInput = {
-  id?: string
-  createdAt?: Date | string
-  election: Prisma.ElectionCreateNestedOneWithoutVoteInput
-  position: Prisma.PositionCreateNestedOneWithoutVoteInput
-  user: Prisma.UserCreateNestedOneWithoutVotesInput
-}
-
-export type VoteUncheckedCreateWithoutCandidateInput = {
-  id?: string
-  electionId: string
-  positionId: string
-  userId: string
-  createdAt?: Date | string
-}
-
-export type VoteCreateOrConnectWithoutCandidateInput = {
-  where: Prisma.VoteWhereUniqueInput
-  create: Prisma.XOR<Prisma.VoteCreateWithoutCandidateInput, Prisma.VoteUncheckedCreateWithoutCandidateInput>
-}
-
-export type VoteCreateManyCandidateInputEnvelope = {
-  data: Prisma.VoteCreateManyCandidateInput | Prisma.VoteCreateManyCandidateInput[]
-  skipDuplicates?: boolean
-}
-
-export type VoteUpsertWithWhereUniqueWithoutCandidateInput = {
-  where: Prisma.VoteWhereUniqueInput
-  update: Prisma.XOR<Prisma.VoteUpdateWithoutCandidateInput, Prisma.VoteUncheckedUpdateWithoutCandidateInput>
-  create: Prisma.XOR<Prisma.VoteCreateWithoutCandidateInput, Prisma.VoteUncheckedCreateWithoutCandidateInput>
-}
-
-export type VoteUpdateWithWhereUniqueWithoutCandidateInput = {
-  where: Prisma.VoteWhereUniqueInput
-  data: Prisma.XOR<Prisma.VoteUpdateWithoutCandidateInput, Prisma.VoteUncheckedUpdateWithoutCandidateInput>
-}
-
-export type VoteUpdateManyWithWhereWithoutCandidateInput = {
-  where: Prisma.VoteScalarWhereInput
-  data: Prisma.XOR<Prisma.VoteUpdateManyMutationInput, Prisma.VoteUncheckedUpdateManyWithoutCandidateInput>
+  data: Prisma.XOR<Prisma.VoteUpdateManyMutationInput, Prisma.VoteUncheckedUpdateManyWithoutElectionCandidateInput>
 }
 
 export type VoteCreateManyUserInput = {
   id?: string
   electionId: string
-  positionId: string
-  candidateId: string
   createdAt?: Date | string
+  electionCandidateId?: string | null
 }
 
 export type VoteUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   election?: Prisma.ElectionUpdateOneRequiredWithoutVoteNestedInput
-  position?: Prisma.PositionUpdateOneRequiredWithoutVoteNestedInput
-  candidate?: Prisma.CandidateUpdateOneRequiredWithoutVoteNestedInput
+  electionCandidate?: Prisma.ElectionCandidateUpdateOneWithoutVotesNestedInput
 }
 
 export type VoteUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   electionId?: Prisma.StringFieldUpdateOperationsInput | string
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
-  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  electionCandidateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type VoteUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   electionId?: Prisma.StringFieldUpdateOperationsInput | string
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
-  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  electionCandidateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type VoteCreateManyElectionInput = {
   id?: string
-  positionId: string
-  candidateId: string
   userId: string
   createdAt?: Date | string
+  electionCandidateId?: string | null
 }
 
 export type VoteUpdateWithoutElectionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  position?: Prisma.PositionUpdateOneRequiredWithoutVoteNestedInput
-  candidate?: Prisma.CandidateUpdateOneRequiredWithoutVoteNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutVotesNestedInput
+  electionCandidate?: Prisma.ElectionCandidateUpdateOneWithoutVotesNestedInput
 }
 
 export type VoteUncheckedUpdateWithoutElectionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
-  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  electionCandidateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type VoteUncheckedUpdateManyWithoutElectionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
-  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  electionCandidateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
-export type VoteCreateManyPositionInput = {
+export type VoteCreateManyElectionCandidateInput = {
   id?: string
   electionId: string
-  candidateId: string
   userId: string
   createdAt?: Date | string
 }
 
-export type VoteUpdateWithoutPositionInput = {
+export type VoteUpdateWithoutElectionCandidateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   election?: Prisma.ElectionUpdateOneRequiredWithoutVoteNestedInput
-  candidate?: Prisma.CandidateUpdateOneRequiredWithoutVoteNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutVotesNestedInput
 }
 
-export type VoteUncheckedUpdateWithoutPositionInput = {
+export type VoteUncheckedUpdateWithoutElectionCandidateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   electionId?: Prisma.StringFieldUpdateOperationsInput | string
-  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type VoteUncheckedUpdateManyWithoutPositionInput = {
+export type VoteUncheckedUpdateManyWithoutElectionCandidateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   electionId?: Prisma.StringFieldUpdateOperationsInput | string
-  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type VoteCreateManyCandidateInput = {
-  id?: string
-  electionId: string
-  positionId: string
-  userId: string
-  createdAt?: Date | string
-}
-
-export type VoteUpdateWithoutCandidateInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  election?: Prisma.ElectionUpdateOneRequiredWithoutVoteNestedInput
-  position?: Prisma.PositionUpdateOneRequiredWithoutVoteNestedInput
-  user?: Prisma.UserUpdateOneRequiredWithoutVotesNestedInput
-}
-
-export type VoteUncheckedUpdateWithoutCandidateInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  electionId?: Prisma.StringFieldUpdateOperationsInput | string
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type VoteUncheckedUpdateManyWithoutCandidateInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  electionId?: Prisma.StringFieldUpdateOperationsInput | string
-  positionId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -831,86 +673,74 @@ export type VoteUncheckedUpdateManyWithoutCandidateInput = {
 export type VoteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   electionId?: boolean
-  positionId?: boolean
-  candidateId?: boolean
   userId?: boolean
   createdAt?: boolean
+  electionCandidateId?: boolean
   election?: boolean | Prisma.ElectionDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
-  candidate?: boolean | Prisma.CandidateDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  electionCandidate?: boolean | Prisma.Vote$electionCandidateArgs<ExtArgs>
 }, ExtArgs["result"]["vote"]>
 
 export type VoteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   electionId?: boolean
-  positionId?: boolean
-  candidateId?: boolean
   userId?: boolean
   createdAt?: boolean
+  electionCandidateId?: boolean
   election?: boolean | Prisma.ElectionDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
-  candidate?: boolean | Prisma.CandidateDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  electionCandidate?: boolean | Prisma.Vote$electionCandidateArgs<ExtArgs>
 }, ExtArgs["result"]["vote"]>
 
 export type VoteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   electionId?: boolean
-  positionId?: boolean
-  candidateId?: boolean
   userId?: boolean
   createdAt?: boolean
+  electionCandidateId?: boolean
   election?: boolean | Prisma.ElectionDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
-  candidate?: boolean | Prisma.CandidateDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  electionCandidate?: boolean | Prisma.Vote$electionCandidateArgs<ExtArgs>
 }, ExtArgs["result"]["vote"]>
 
 export type VoteSelectScalar = {
   id?: boolean
   electionId?: boolean
-  positionId?: boolean
-  candidateId?: boolean
   userId?: boolean
   createdAt?: boolean
+  electionCandidateId?: boolean
 }
 
-export type VoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "electionId" | "positionId" | "candidateId" | "userId" | "createdAt", ExtArgs["result"]["vote"]>
+export type VoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "electionId" | "userId" | "createdAt" | "electionCandidateId", ExtArgs["result"]["vote"]>
 export type VoteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   election?: boolean | Prisma.ElectionDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
-  candidate?: boolean | Prisma.CandidateDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  electionCandidate?: boolean | Prisma.Vote$electionCandidateArgs<ExtArgs>
 }
 export type VoteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   election?: boolean | Prisma.ElectionDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
-  candidate?: boolean | Prisma.CandidateDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  electionCandidate?: boolean | Prisma.Vote$electionCandidateArgs<ExtArgs>
 }
 export type VoteIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   election?: boolean | Prisma.ElectionDefaultArgs<ExtArgs>
-  position?: boolean | Prisma.PositionDefaultArgs<ExtArgs>
-  candidate?: boolean | Prisma.CandidateDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  electionCandidate?: boolean | Prisma.Vote$electionCandidateArgs<ExtArgs>
 }
 
 export type $VotePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Vote"
   objects: {
     election: Prisma.$ElectionPayload<ExtArgs>
-    position: Prisma.$PositionPayload<ExtArgs>
-    candidate: Prisma.$CandidatePayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
+    electionCandidate: Prisma.$ElectionCandidatePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     electionId: string
-    positionId: string
-    candidateId: string
     userId: string
     createdAt: Date
+    electionCandidateId: string | null
   }, ExtArgs["result"]["vote"]>
   composites: {}
 }
@@ -1306,9 +1136,8 @@ readonly fields: VoteFieldRefs;
 export interface Prisma__VoteClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   election<T extends Prisma.ElectionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ElectionDefaultArgs<ExtArgs>>): Prisma.Prisma__ElectionClient<runtime.Types.Result.GetResult<Prisma.$ElectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  position<T extends Prisma.PositionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PositionDefaultArgs<ExtArgs>>): Prisma.Prisma__PositionClient<runtime.Types.Result.GetResult<Prisma.$PositionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  candidate<T extends Prisma.CandidateDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CandidateDefaultArgs<ExtArgs>>): Prisma.Prisma__CandidateClient<runtime.Types.Result.GetResult<Prisma.$CandidatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  electionCandidate<T extends Prisma.Vote$electionCandidateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Vote$electionCandidateArgs<ExtArgs>>): Prisma.Prisma__ElectionCandidateClient<runtime.Types.Result.GetResult<Prisma.$ElectionCandidatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1340,10 +1169,9 @@ export interface Prisma__VoteClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface VoteFieldRefs {
   readonly id: Prisma.FieldRef<"Vote", 'String'>
   readonly electionId: Prisma.FieldRef<"Vote", 'String'>
-  readonly positionId: Prisma.FieldRef<"Vote", 'String'>
-  readonly candidateId: Prisma.FieldRef<"Vote", 'String'>
   readonly userId: Prisma.FieldRef<"Vote", 'String'>
   readonly createdAt: Prisma.FieldRef<"Vote", 'DateTime'>
+  readonly electionCandidateId: Prisma.FieldRef<"Vote", 'String'>
 }
     
 
@@ -1737,6 +1565,25 @@ export type VoteDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Votes to delete.
    */
   limit?: number
+}
+
+/**
+ * Vote.electionCandidate
+ */
+export type Vote$electionCandidateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ElectionCandidate
+   */
+  select?: Prisma.ElectionCandidateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ElectionCandidate
+   */
+  omit?: Prisma.ElectionCandidateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ElectionCandidateInclude<ExtArgs> | null
+  where?: Prisma.ElectionCandidateWhereInput
 }
 
 /**

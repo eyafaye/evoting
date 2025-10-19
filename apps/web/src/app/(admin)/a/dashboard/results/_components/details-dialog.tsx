@@ -26,21 +26,27 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import type {
   Candidate,
   Election,
+  ElectionCandidate,
+  Organization,
+  OrganizationMember,
   Position,
+  User,
   Vote,
 } from "../../../../../../../../server/prisma/generated/client";
 
 interface DetailsDialogProps {
   election: Election & {
-    positions: Array<
-      Position & {
-        candidates: Array<
-          Candidate & {
-            vote: Array<Vote>;
-          }
-        >;
+    electionCandidate: Array<
+      ElectionCandidate & {
+        position: Position;
+        candidate: Candidate;
+        votes: Array<Vote>;
       }
     >;
+    positions: Array<Position>;
+    organization: Organization & {
+      members: Array<OrganizationMember>;
+    };
   };
   open: boolean;
   onOpenChange: (state: boolean) => void;
@@ -53,12 +59,8 @@ export default function DetailsDialog({
   onOpenChange,
   menuTriggerRef,
 }: DetailsDialogProps) {
-  console.log(election);
   const totalVotes = election.totalVotes;
-  const eligibleVoters = election.positions.reduce(
-    (acc, pos) => acc + pos.candidates.length,
-    0
-  );
+  const eligibleVoters = election.organization.members.length;
   const turnoutRate =
     eligibleVoters === 0 ? 0 : ((totalVotes / eligibleVoters) * 100).toFixed(1);
 
@@ -89,7 +91,7 @@ export default function DetailsDialog({
                   }
                   variant="outline"
                 >
-                  {election.status === "ACTIVE" ? "Live" : "Completed"}
+                  {election.status}
                 </Badge>
                 {election.status === "ACTIVE" && (
                   <div className="flex items-center space-x-1 text-sm text-gray-500">
@@ -146,27 +148,31 @@ export default function DetailsDialog({
             </div>
             <ScrollArea className="h-[50vh]">
               {election.positions.map((position) => {
+                const candidatesForPosition = election.electionCandidate.filter(
+                  (ec) => ec.positionId === position.id
+                );
+
+                const totalVotesForPosition = candidatesForPosition.reduce(
+                  (sum, ec) => sum + ec.votes.length,
+                  0
+                );
+
                 return (
-                  <div key={position.name} className="space-y-4">
+                  <div key={position.id} className="mb-4 space-y-4">
                     <h3 className="text-lg font-semibold text-gray-900">
                       {position.name}
                     </h3>
-                    <div className="space-y-3">
-                      {position.candidates.map((candidate, index) => {
-                        const totalVotesForPosition =
-                          position.candidates.reduce(
-                            (sum, candidate) => sum + candidate.vote.length,
-                            0
-                          );
 
+                    <div className="space-y-3">
+                      {candidatesForPosition.map((ec, index) => {
+                        const { candidate, votes } = ec;
                         const percentage =
                           totalVotesForPosition === 0
                             ? null
-                            : (candidate.vote.length / totalVotesForPosition) *
-                              100;
+                            : (votes.length / totalVotesForPosition) * 100;
 
                         return (
-                          <div key={candidate.name} className="space-y-2">
+                          <div key={candidate.id} className="space-y-2">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-3">
                                 <div
@@ -195,7 +201,7 @@ export default function DetailsDialog({
                               </div>
                               <div className="text-right">
                                 <p className="font-semibold text-gray-900">
-                                  {candidate.vote.length} votes
+                                  {votes.length} votes
                                 </p>
                                 <p className="text-sm text-gray-500">
                                   {percentage !== null
