@@ -8,11 +8,12 @@ import { Loader2 } from "lucide-react";
 import { useOrgStore } from "@/hooks/use-org-store";
 import { DataTable } from "@/components/data-table/data-table";
 
+import Restricted from "../_components/restricted";
 import { columns } from "./_components/columns";
 import CreateCandidateDialog from "./_components/create-candidate-dialog";
 
 export default function Page() {
-  const { orgId } = useOrgStore();
+  const { orgId, isAdmin } = useOrgStore();
   const { data, isLoading, isError } = useQuery(
     trpc.candidate.get.byOrganization.queryOptions(
       { organizationId: orgId },
@@ -36,6 +37,10 @@ export default function Page() {
         <p className="text-destructive">Failed to load data</p>
       </div>
     );
+  }
+
+  if (!isAdmin) {
+    return <Restricted />;
   }
 
   const transformedData = data.map((user) => ({

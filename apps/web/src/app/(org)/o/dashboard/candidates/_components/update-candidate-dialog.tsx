@@ -75,10 +75,7 @@ export default function UpdateCandidateDialog({
     validators: {
       onSubmit: z.object({
         name: z.string().min(1, "Name is required"),
-        bio: z
-          .string()
-          .min(1, "Bio is required")
-          .max(250, "Cannot exceed 250 characters"),
+        bio: z.string().min(1, "Bio is required"),
         yearAndCourse: z.string().min(1, "Year and course is required"),
         studentId: z.string().min(1, "Student ID is required"),
         contact: z.string().min(1, "Contact is required"),

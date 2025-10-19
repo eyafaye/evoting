@@ -8,6 +8,7 @@ import type {
   Position,
   User,
 } from "../../../../../../../../../server/prisma/generated/client";
+import CandidateDetails from "./candidate-details";
 
 type CandidateWithStringDates = Omit<Candidate, "createdAt" | "updatedAt"> & {
   position: Position | null;
@@ -26,6 +27,10 @@ export function CandidateCard({
   isSelected = false,
   disabled = false,
 }: CandidateCardProps) {
+  const maxLength = 200;
+  const text = candidate.bio;
+  const truncated =
+    text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
   return (
     <div
       key={candidate.id}
@@ -36,27 +41,32 @@ export function CandidateCard({
       } ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
     >
       <div className="flex items-start space-x-4">
-        <div className="flex min-w-0 items-center space-x-3">
+        <div className="flex w-full min-w-0 items-center space-x-3">
           <RadioGroupItem
             value={candidate.id}
             id={`${candidate.position?.name}-${candidate.id}`}
             className="h-6 w-6 border-2 border-gray-400"
           />
-          <div className="flex-1">
+          <div className="w-full flex-1">
             <Label
               htmlFor={`${candidate.position?.name}-${candidate.id}`}
-              className="cursor-pointer"
+              className="w-full cursor-pointer"
             >
-              <div className="space-y-2">
-                <div>
-                  <h4 className="text-lg font-bold tracking-wide text-gray-900 uppercase">
-                    {candidate.name}
-                  </h4>
-                  <p className="mt-2 text-sm text-gray-700">{candidate.bio}</p>
+              <div className="w-full space-y-2">
+                <div className="w-full">
+                  <div className="flex w-full items-center justify-between">
+                    <h4 className="text-lg font-bold tracking-wide text-gray-900 uppercase">
+                      {candidate.name}
+                    </h4>
+                    <CandidateDetails candidate={candidate} />
+                  </div>
+                  <p className="mt-2 text-sm break-all text-gray-700 italic">
+                    {truncated}
+                  </p>
                 </div>
                 <div className="mt-2 text-sm text-gray-700">
                   <p>
-                    <span className="font-medium">Candidate Info:</span>
+                    <span className="font-semibold">Candidate Info:</span>
                   </p>
                   <p>Email: {candidate.name}</p>
                   <p>School ID: {candidate.studentId}</p>

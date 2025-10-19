@@ -35,6 +35,11 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 
 import type { Candidate } from "../../../../../../../../server/prisma/generated/client";
@@ -77,6 +82,18 @@ export const columns: ColumnDef<Candidate>[] = [
   {
     accessorKey: "bio",
     header: "Bio",
+    cell: ({ row }) => {
+      const maxLength = 50;
+      const text = row.original.bio;
+      const truncated =
+        text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
+      return (
+        <Tooltip>
+          <TooltipTrigger>{truncated}</TooltipTrigger>
+          <TooltipContent className="max-w-lg">{text}</TooltipContent>
+        </Tooltip>
+      );
+    },
   },
   {
     accessorKey: "studentId",

@@ -68,10 +68,7 @@ export default function CreateCandidateDialog({
     validators: {
       onSubmit: z.object({
         name: z.string().min(1, "Name is required"),
-        bio: z
-          .string()
-          .min(1, "Bio is required")
-          .max(250, "Cannot exceed 250 characters"),
+        bio: z.string().min(1, "Bio is required"),
         yearAndCourse: z.string().min(1, "Year and course is required"),
         studentId: z.string().min(1, "Student ID is required"),
         contact: z.string().min(1, "Contact is required"),
@@ -253,6 +250,7 @@ export default function CreateCandidateDialog({
                       name={field.name}
                       value={field.state.value}
                       placeholder="Enter bio"
+                      className="max-h-40"
                       disabled={isSubmitting}
                       aria-invalid={field.state.meta.errors.length > 0}
                       onChange={(e) => field.handleChange(e.target.value)}

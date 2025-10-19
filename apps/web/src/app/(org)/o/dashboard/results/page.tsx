@@ -30,10 +30,11 @@ import {
 import DetailsDialog from "@/app/(admin)/a/dashboard/results/_components/details-dialog";
 
 import { getStatusColor } from "../_lib";
+import Restricted from "../_components/restricted";
 
 export default function ResultsPage() {
   const qc = useQueryClient();
-  const { orgId } = useOrgStore();
+  const { orgId, isAdmin } = useOrgStore();
   const [details, setDetails] = React.useState(false);
   const { data, isLoading, isError } = useQuery(
     trpc.election.get.byOrganization.queryOptions(
@@ -58,6 +59,10 @@ export default function ResultsPage() {
         <p className="text-destructive">Failed to load data</p>
       </div>
     );
+  }
+  
+  if (!isAdmin) {
+    return <Restricted />;
   }
 
   return (

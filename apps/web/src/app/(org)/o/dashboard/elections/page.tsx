@@ -31,10 +31,11 @@ import {
 import { CreateElectionDialog } from "./_components/create-election-dialog";
 import { UpdateElectionDialog } from "./_components/update-election-form";
 import { getStatusColor } from "./_lib";
+import Restricted from "../_components/restricted";
 
 export default function ElectionsPage() {
   const qc = useQueryClient();
-  const { orgId } = useOrgStore();
+  const { orgId, isAdmin } = useOrgStore();
   const { data, isLoading, isError } = useQuery(
     trpc.election.get.byOrganization.queryOptions(
       { organizationId: orgId },
@@ -65,6 +66,10 @@ export default function ElectionsPage() {
         <p className="text-destructive">Failed to load data</p>
       </div>
     );
+  }
+
+  if (!isAdmin) {
+    return <Restricted />;
   }
 
   return (

@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/card";
 
 import { getStatusColor } from "../_lib";
+import Restricted from "../../../_components/restricted";
 import AddCandidate from "./add-candidate";
 import DeleteCandidateButton from "./delete-candidate-button";
 
@@ -29,7 +30,7 @@ interface PageProps {
 export default function Page({ id }: PageProps) {
   const router = useRouter();
 
-  const { orgId } = useOrgStore();
+  const { orgId, isAdmin } = useOrgStore();
   const { data, isLoading, isError } = useQuery(
     trpc.election.get.id.queryOptions({ id })
   );
@@ -57,6 +58,10 @@ export default function Page({ id }: PageProps) {
         </Button>
       </div>
     );
+  }
+
+  if (!isAdmin) {
+    return <Restricted />;
   }
 
   return (
@@ -127,26 +132,33 @@ export default function Page({ id }: PageProps) {
                 </p>
               ) : (
                 <div className="grid gap-4">
-                  {position.candidates.map((candidate) => (
-                    <div
-                      key={candidate.id}
-                      className="flex items-start justify-between rounded-lg border p-4"
-                    >
-                      <div className="space-y-2">
-                        <h4 className="font-medium">{candidate.name}</h4>
-                        <div className="text-muted-foreground text-sm">
-                          <p>
-                            <span className="font-medium">Year:</span>{" "}
-                            {candidate.yearAndCourse}
-                          </p>
-                        </div>
-                        <div className="text-muted-foreground text-sm">
-                          <p>
-                            <span className="font-medium">Platform:</span>{" "}
-                            {candidate.bio}
-                          </p>
-                        </div>
-                        {/* {candidate.party && (
+                  {position.candidates.map((candidate) => {
+                    const maxLength = 100;
+                    const text = candidate.bio;
+                    const truncated =
+                      text.length > maxLength
+                        ? text.slice(0, maxLength) + "..."
+                        : text;
+                    return (
+                      <div
+                        key={candidate.id}
+                        className="flex items-start justify-between rounded-lg border p-4"
+                      >
+                        <div className="space-y-2">
+                          <h4 className="font-medium">{candidate.name}</h4>
+                          <div className="text-sm">
+                            <p>
+                              <span className="font-medium">Year:</span>{" "}
+                              {candidate.yearAndCourse}
+                            </p>
+                          </div>
+                          <div className="text-sm">
+                            <p>
+                              <span className="font-medium">Bio:</span>{" "}
+                              {truncated}
+                            </p>
+                          </div>
+                          {/* {candidate.party && (
                           <Badge
                             variant="secondary"
                             className="bg-primary/10 text-primary hover:bg-primary/20 font-medium"
@@ -155,19 +167,21 @@ export default function Page({ id }: PageProps) {
                             {candidate.party}
                           </Badge>
                         )} */}
+                        </div>
+                        <div className="flex space-x-2">
+                          {data.status === "UPCOMING" &&
+                            candidate.positionId && (
+                              <DeleteCandidateButton
+                                id={candidate.id}
+                                electionId={id}
+                                positionId={candidate.positionId}
+                                orgId={orgId}
+                              />
+                            )}
+                        </div>
                       </div>
-                      <div className="flex space-x-2">
-                        {data.status === "UPCOMING" && candidate.positionId && (
-                          <DeleteCandidateButton
-                            id={candidate.id}
-                            electionId={id}
-                            positionId={candidate.positionId}
-                            orgId={orgId}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </CardContent>
