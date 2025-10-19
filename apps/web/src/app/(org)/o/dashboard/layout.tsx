@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
@@ -21,9 +22,15 @@ export default function DashboardLayout({
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
 
+  React.useEffect(() => {
+    if (!isPending && (!session || session.user.role !== "org")) {
+      router.push("/login");
+    }
+  }, [isPending, session, router]);
+
   if (isPending) return <Loader />;
 
-  if (!session || session.user.role !== "org") return router.push("/login");
+  if (!session || session.user.role !== "org") return <Loader />;
 
   return (
     <SidebarProvider>

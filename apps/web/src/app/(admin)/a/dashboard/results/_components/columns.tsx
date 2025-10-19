@@ -14,6 +14,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 
 import type {
@@ -75,6 +80,18 @@ export const columns: ColumnDef<Data>[] = [
   {
     accessorKey: "description",
     header: "Description",
+    cell: ({ row }) => {
+      const maxLength = 50;
+      const text = row.original.description;
+      const truncated =
+        text.length > maxLength ? text.slice(0, maxLength) + "..." : text;
+      return (
+        <Tooltip>
+          <TooltipTrigger>{truncated}</TooltipTrigger>
+          <TooltipContent className="max-w-lg">{text}</TooltipContent>
+        </Tooltip>
+      );
+    },
   },
   {
     accessorKey: "status",

@@ -53,7 +53,7 @@ export default function DetailsDialog({
   onOpenChange,
   menuTriggerRef,
 }: DetailsDialogProps) {
-  console.log(election)
+  console.log(election);
   const totalVotes = election.totalVotes;
   const eligibleVoters = election.positions.reduce(
     (acc, pos) => acc + pos.candidates.length,
@@ -146,10 +146,6 @@ export default function DetailsDialog({
             </div>
             <ScrollArea className="h-[50vh]">
               {election.positions.map((position) => {
-                const totalVotesForPosition = position.candidates.reduce(
-                  (sum, candidate) => sum + candidate.vote.length,
-                  0
-                );
                 return (
                   <div key={position.name} className="space-y-4">
                     <h3 className="text-lg font-semibold text-gray-900">
@@ -157,9 +153,15 @@ export default function DetailsDialog({
                     </h3>
                     <div className="space-y-3">
                       {position.candidates.map((candidate, index) => {
+                        const totalVotesForPosition =
+                          position.candidates.reduce(
+                            (sum, candidate) => sum + candidate.vote.length,
+                            0
+                          );
+
                         const percentage =
                           totalVotesForPosition === 0
-                            ? 0
+                            ? null
                             : (candidate.vote.length / totalVotesForPosition) *
                               100;
 
@@ -196,11 +198,15 @@ export default function DetailsDialog({
                                   {candidate.vote.length} votes
                                 </p>
                                 <p className="text-sm text-gray-500">
-                                  {percentage.toFixed(1)}%
+                                  {percentage !== null
+                                    ? `${percentage.toFixed(1)}%`
+                                    : "No votes yet"}
                                 </p>
                               </div>
                             </div>
-                            <Progress value={percentage} className="h-2" />
+                            {percentage !== null && (
+                              <Progress value={percentage} className="h-2" />
+                            )}
                           </div>
                         );
                       })}

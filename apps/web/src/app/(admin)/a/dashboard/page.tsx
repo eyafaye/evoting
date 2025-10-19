@@ -133,7 +133,7 @@ export default function Page() {
           <CardHeader>
             <CardTitle>Recent Elections</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="max-h-68 space-y-2 overflow-y-auto">
             {data.recentElections.map((e) => (
               <div
                 key={e.id}

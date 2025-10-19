@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/card";
 import DetailsDialog from "@/app/(admin)/a/dashboard/results/_components/details-dialog";
 
+import FinalResultsDialog from "../_components/final-results-dialog";
 import { getStatusColor } from "../_lib";
 import type {
   Candidate,
@@ -88,10 +89,12 @@ export default function ResultsPage() {
                   <Badge className={getStatusColor(election.status)}>
                     {election.status}
                   </Badge>
-                  <DialogButton
-                    //@ts-ignore
-                    election={election}
-                  />
+                  {election.status === "COMPLETED" && (
+                    <DialogButton
+                      //@ts-ignore
+                      election={election}
+                    />
+                  )}
                 </div>
               </div>
             </CardHeader>
@@ -163,10 +166,10 @@ function DialogButton({ election }: ButtonProps) {
   return (
     <React.Fragment>
       <Button size="sm" variant="ghost" onClick={() => setDetails(true)}>
-        View
+        View Results
       </Button>
 
-      <DetailsDialog
+      <FinalResultsDialog
         //@ts-ignore
         election={election}
         open={details}

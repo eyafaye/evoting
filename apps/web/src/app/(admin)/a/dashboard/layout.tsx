@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
@@ -9,9 +10,9 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import Loader from "@/components/loader";
+import UserMenu from "@/components/user-menu";
 
 import { AdminSidebar } from "./_components/admin-sidebar";
-import UserMenu from "@/components/user-menu";
 
 export default function DashboardLayout({
   children,
@@ -21,9 +22,15 @@ export default function DashboardLayout({
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
 
+  React.useEffect(() => {
+    if (!isPending && (!session || session.user.role !== "admin")) {
+      router.push("/login");
+    }
+  }, [isPending, session, router]);
+
   if (isPending) return <Loader />;
 
-  if (!session || session.user.role !== "admin") return router.push("/login");
+  if (!session || session.user.role !== "admin") return <Loader />;
 
   return (
     <SidebarProvider>
@@ -37,7 +44,7 @@ export default function DashboardLayout({
             <UserMenu />
           </div>
         </header>
-        <div className="flex flex-1 flex-col items-center gap-4 p-6 max-h-[calc(100vh_-_56px)] overflow-y-auto">
+        <div className="flex max-h-[calc(100vh_-_56px)] flex-1 flex-col items-center gap-4 overflow-y-auto p-6">
           {children}
         </div>
       </SidebarInset>

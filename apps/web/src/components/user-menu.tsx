@@ -55,7 +55,7 @@ export default function UserMenu() {
                 fetchOptions: {
                   onSuccess: () => {
                     clearOrg();
-                    router.push("/login");
+                    // router.push("/login");
                   },
                 },
               });
