@@ -56,11 +56,19 @@ export default function Page({ id }: PageProps) {
     );
   }
 
-  const transformedData = data.candidates.map((candidate) => ({
-    ...candidate,
-    createdAt: new Date(candidate.createdAt),
-    updatedAt: new Date(candidate.updatedAt),
-  }));
+  const transformedData = data.elections.flatMap((election) =>
+    election.electionCandidate.map((ec) => ({
+      ...ec.candidate,
+      electionId: election.id,
+      position: ec.position ?? undefined,
+      votes: ec.votes.map((v) => ({
+        ...v,
+        createdAt: new Date(v.createdAt),
+      })),
+      createdAt: new Date(ec.candidate.createdAt),
+      updatedAt: new Date(ec.candidate.updatedAt),
+    }))
+  );
 
   const transformedMembersData = data.members.map((member) => ({
     ...member,

@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/card";
 
 import CreateOrgDialog from "./_components/create-org-dialog";
-import UpdateOrgDialog from "./_components/update-org-dialog";
 
 export default function OrganizationsPage() {
   const qc = useQueryClient();

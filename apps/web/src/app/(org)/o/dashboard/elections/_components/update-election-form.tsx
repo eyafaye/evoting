@@ -56,7 +56,7 @@ interface UpdateElectionDialogProps {
       ElectionCandidate & {
         position: Position;
         candidate: Candidate;
-        vote: Array<Vote>;
+        votes: Array<Vote>;
       }
     >;
     positions: Array<Position>;

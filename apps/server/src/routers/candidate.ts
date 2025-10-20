@@ -152,8 +152,14 @@ export const candidateRouter = router({
         const candidate = await prisma.candidate.findUnique({
           where: { id },
           include: {
-            position: {
-              include: { election: true },
+            electionCandidate: {
+              include: {
+                position: {
+                  include: {
+                    election: true,
+                  },
+                },
+              },
             },
           },
         });
@@ -165,17 +171,17 @@ export const candidateRouter = router({
           });
         }
 
-        if (candidate.position?.election.status !== "UPCOMING") {
+        const hasActiveElection = candidate.electionCandidate.some(
+          (ec) => ec.position?.election?.status !== "UPCOMING"
+        );
+
+        if (hasActiveElection) {
           throw new TRPCError({
             code: "BAD_REQUEST",
             message:
               "Cannot delete candidate once the election is active or completed",
           });
         }
-
-        await prisma.candidate.delete({
-          where: { id },
-        });
 
         return { success: true };
       }),

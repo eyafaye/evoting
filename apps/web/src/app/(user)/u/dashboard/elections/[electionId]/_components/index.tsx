@@ -31,9 +31,11 @@ export default function Page({ id }: PageProps) {
     Record<string, string>
   >({});
 
-  const { data: election, isLoading } = useQuery(
-    trpc.election.get.id.queryOptions({ id })
-  );
+  const {
+    data: election,
+    isLoading,
+    isError,
+  } = useQuery(trpc.election.get.id.queryOptions({ id }));
 
   const { mutateAsync: submitVote, isPending: isSubmittingVote } = useMutation(
     trpc.vote.submit.mutationOptions()
@@ -98,7 +100,15 @@ export default function Page({ id }: PageProps) {
       }));
   };
 
-  if (!election || election.organizationId !== orgId) {
+  if (isLoading) {
+    return (
+      <div className="container mx-auto grid h-[calc(100vh-10rem)] place-items-center">
+        <Loader2 className="text-primary animate-spin" />
+      </div>
+    );
+  }
+
+  if (!election || election.organizationId !== orgId || isError) {
     return (
       <div className="text-muted-foreground flex flex-col items-center justify-center p-6 text-center">
         <div className="text-lg font-medium">No data found</div>

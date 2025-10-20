@@ -25,6 +25,7 @@ export const electionRouter = router({
               },
             },
           },
+          vote: true,
         },
         orderBy: {
           createdAt: "desc",
@@ -69,6 +70,7 @@ export const electionRouter = router({
                 },
               },
             },
+            vote: true,
           },
           orderBy: {
             createdAt: "desc",
@@ -95,9 +97,18 @@ export const electionRouter = router({
             positions: true,
             electionCandidate: {
               include: {
+                position: true,
                 candidate: true,
                 votes: true,
-                position: true,
+              },
+            },
+            organization: {
+              include: {
+                members: {
+                  include: {
+                    user: true,
+                  },
+                },
               },
             },
           },

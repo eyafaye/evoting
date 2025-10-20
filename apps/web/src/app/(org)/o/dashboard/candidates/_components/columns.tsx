@@ -106,6 +106,10 @@ export const columns: ColumnDef<Candidate>[] = [
     header: "Year and Course",
   },
   {
+    accessorKey: "contact",
+    header: "Contact",
+  },
+  {
     id: "actions",
     cell: ({ row }) => {
       const candidate = row.original;

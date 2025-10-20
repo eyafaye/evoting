@@ -62,16 +62,14 @@ export const organizationRouter = router({
             },
             elections: {
               include: {
-                positions: {
+                positions: true,
+                electionCandidate: {
                   include: {
-                    candidates: true,
+                    position: true,
+                    candidate: true,
+                    votes: true,
                   },
                 },
-              },
-            },
-            candidates: {
-              include: {
-                position: true,
               },
             },
           },
@@ -155,21 +153,6 @@ export const organizationRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       try {
-        const membership = await prisma.organizationMember.findFirst({
-          where: {
-            organizationId: input.id,
-            userId: ctx.session.user.id,
-            role: OrganizationRole.ADMIN,
-          },
-        });
-
-        if (!membership) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: "Only organization admins can update organization details",
-          });
-        }
-
         return await prisma.organization.update({
           where: { id: input.id },
           data: {

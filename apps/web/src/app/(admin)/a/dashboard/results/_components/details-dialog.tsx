@@ -47,6 +47,7 @@ interface DetailsDialogProps {
     organization: Organization & {
       members: Array<OrganizationMember>;
     };
+    vote: Array<Vote>;
   };
   open: boolean;
   onOpenChange: (state: boolean) => void;
@@ -59,7 +60,8 @@ export default function DetailsDialog({
   onOpenChange,
   menuTriggerRef,
 }: DetailsDialogProps) {
-  const totalVotes = election.totalVotes;
+  console.log(election)
+  const totalVotes = election.vote.length;
   const eligibleVoters = election.organization.members.length;
   const turnoutRate =
     eligibleVoters === 0 ? 0 : ((totalVotes / eligibleVoters) * 100).toFixed(1);
@@ -111,7 +113,7 @@ export default function DetailsDialog({
                   <BarChart3 className="h-8 w-8 text-blue-600" />
                   <div>
                     <p className="text-2xl font-bold text-blue-600">
-                      {election.totalVotes}
+                      {totalVotes}
                     </p>
                     <p className="text-sm text-blue-700">Total Votes</p>
                   </div>
@@ -192,11 +194,6 @@ export default function DetailsDialog({
                                   <p className="font-medium text-gray-900">
                                     {candidate.name}
                                   </p>
-                                  {candidate.bio && (
-                                    <p className="text-sm text-gray-500">
-                                      {candidate.bio}
-                                    </p>
-                                  )}
                                 </div>
                               </div>
                               <div className="text-right">

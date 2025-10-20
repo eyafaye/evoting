@@ -71,7 +71,13 @@ export default function AddCandidate({
   );
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={setOpen}
+      onOpenChangeComplete={() => {
+        setValue(null);
+      }}
+    >
       <DialogTrigger
         render={
           <Button>
@@ -144,9 +150,7 @@ export default function AddCandidate({
                   <ComboboxList>
                     {(item: Candidate) => {
                       const isAlreadyInElection = electionCandidates.some(
-                        (ec) =>
-                          ec.positionId === position.id &&
-                          ec.candidateId === item.id
+                        (ec) => ec.candidateId === item.id
                       );
 
                       return (

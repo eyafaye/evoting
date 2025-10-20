@@ -24,6 +24,7 @@ import { DataTableColumnHeader } from "@/components/data-table/data-table-column
 import type {
   Candidate,
   Election,
+  ElectionCandidate,
   Organization,
   OrganizationMember,
   Position,
@@ -33,22 +34,18 @@ import type {
 import DetailsDialog from "./details-dialog";
 
 type Data = Election & {
-  positions: Array<
-    Position & {
-      candidates: Array<
-        Candidate & {
-          vote: Array<Vote>;
-        }
-      >;
+  electionCandidate: Array<
+    ElectionCandidate & {
+      position: Position;
+      candidate: Candidate;
+      votes: Array<Vote>;
     }
   >;
+  positions: Array<Position>;
   organization: Organization & {
-    members: Array<
-      OrganizationMember & {
-        user: User;
-      }
-    >;
+    members: Array<OrganizationMember>;
   };
+  vote: Array<Vote>
 };
 
 export const columns: ColumnDef<Data>[] = [

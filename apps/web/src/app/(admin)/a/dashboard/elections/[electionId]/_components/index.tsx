@@ -57,6 +57,21 @@ export default function Page({ id }: PageProps) {
     );
   }
 
+  const transformedElection = {
+    ...data,
+    positions: data.positions,
+    electionCandidate: data.electionCandidate
+      .filter((ec) => ec.position !== null)
+      .map((ec) => ({
+        ...ec,
+        position: ec.position!,
+        votes: ec.votes.map((v) => ({
+          ...v,
+          createdAt: v.createdAt,
+        })),
+      })),
+  };
+
   return (
     <div className="container w-full space-y-4">
       <div className="flex items-center space-x-4">
@@ -80,7 +95,8 @@ export default function Page({ id }: PageProps) {
               </Badge>
               {data.status === "UPCOMING" && (
                 <UpdateElectionDialog
-                  election={data}
+                  //@ts-ignore
+                  election={transformedElection}
                   orgId={data.organizationId}
                 />
               )}
@@ -120,23 +136,34 @@ export default function Page({ id }: PageProps) {
               </div>
             </CardHeader>
             <CardContent>
-              {position.candidates.length === 0 ? (
+              {data.electionCandidate.filter(
+                (ec) => ec.positionId === position.id
+              ).length === 0 ? (
                 <p className="py-4 text-center text-gray-500">
                   No candidates yet
                 </p>
               ) : (
                 <div className="grid gap-4">
-                  {position.candidates.map((candidate) => (
-                    <div
-                      key={candidate.id}
-                      className="flex items-start justify-between rounded-lg border p-4"
-                    >
-                      <div className="space-y-2">
-                        <h4 className="font-medium">{candidate.name}</h4>
-                        <p className="text-muted-foreground mt-1 text-sm">
-                          {candidate.bio}
-                        </p>
-                        {/* {candidate.party && (
+                  {data.electionCandidate
+                    .filter((ec) => ec.positionId === position.id)
+                    .map(({ candidate }) => {
+                      const maxLength = 100;
+                      const text = candidate.bio;
+                      const truncated =
+                        text.length > maxLength
+                          ? text.slice(0, maxLength) + "..."
+                          : text;
+                      return (
+                        <div
+                          key={candidate.id}
+                          className="flex items-start justify-between rounded-lg border p-4"
+                        >
+                          <div className="space-y-2">
+                            <h4 className="font-medium">{candidate.name}</h4>
+                            <p className="text-muted-foreground mt-1 text-sm">
+                              {truncated}
+                            </p>
+                            {/* {candidate.party && (
                           <Badge
                             variant="secondary"
                             className="bg-primary/10 text-primary hover:bg-primary/20 font-medium"
@@ -145,13 +172,14 @@ export default function Page({ id }: PageProps) {
                             {candidate.party}
                           </Badge>
                         )} */}
-                      </div>
-                      {/* <div className="flex space-x-2">
+                          </div>
+                          {/* <div className="flex space-x-2">
                         <EditCandidateDialog data={candidate} />
                         <DeleteCandidateButton id={candidate.id} />
                       </div> */}
-                    </div>
-                  ))}
+                        </div>
+                      );
+                    })}
                 </div>
               )}
             </CardContent>

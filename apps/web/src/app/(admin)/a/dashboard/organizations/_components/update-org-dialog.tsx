@@ -54,6 +54,11 @@ export default function UpdateOrgDialog({
             qc.invalidateQueries({
               queryKey: trpc.organization.get.all.queryKey(),
             });
+            qc.invalidateQueries({
+              queryKey: trpc.organization.get.id.queryKey({
+                id: organization.id,
+              }),
+            });
             form.reset();
             setIsUpdateDialogOpen(false);
             toast.success("Organization updated successfully");

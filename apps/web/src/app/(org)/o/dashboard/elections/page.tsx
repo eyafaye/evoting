@@ -116,10 +116,11 @@ interface ElectionCardProps {
       ElectionCandidate & {
         position: Position;
         candidate: Candidate;
-        vote: Array<Vote>;
+        votes: Array<Vote>;
       }
     >;
     positions: Array<Position>;
+    vote: Array<Vote>
   };
   orgId: string;
 }
@@ -189,7 +190,7 @@ function ElectionCard({ election, orgId }: ElectionCardProps) {
           </div>
           <div className="flex items-center space-x-2 text-gray-600">
             <Users className="h-4 w-4" />
-            <span>{election.totalVotes} votes</span>
+            <span>{election.vote.length} votes cast</span>
           </div>
           <div className="flex items-center space-x-2 text-gray-600">
             <Settings className="h-4 w-4" />

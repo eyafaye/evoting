@@ -31,40 +31,45 @@ export default function Page() {
   }
 
   const transformedData = data
-    .filter((election) => election.status !== "UPCOMING")
-    .map((election) => {
-      const { positions, organization, ...rest } = election;
-      return {
-        ...rest,
-        createdAt: new Date(election.createdAt),
-        updatedAt: new Date(election.updatedAt),
-        startDate: new Date(election.startDate),
-        endDate: new Date(election.endDate),
-        positions: positions.map((position) => {
-          const { candidates, ...rest } = position;
-          return {
-            ...rest,
-            candidates: candidates.map((candidate) => {
-              const { vote, ...rest } = candidate;
-              return {
-                ...rest,
-                createdAt: new Date(election.createdAt),
-                updatedAt: new Date(election.updatedAt),
-                vote: vote.map((vote) => ({
-                  ...vote,
-                  createdAt: new Date(vote.createdAt),
-                })),
-              };
-            }),
-          };
-        }),
-        organization: {
-          ...organization,
-          createdAt: new Date(organization.createdAt),
-          updatedAt: new Date(organization.updatedAt),
-        },
-      };
+  .filter(election => election.status !== "UPCOMING")
+  .map(election => {
+    const positionsMap: Record<string, any> = {};
+
+    // Map positions to include candidates
+    election.electionCandidate.forEach(ec => {
+      if (!ec.position) return;
+      if (!positionsMap[ec.position.id]) {
+        positionsMap[ec.position.id] = {
+          ...ec.position,
+          candidates: [],
+        };
+      }
+      if (ec.candidate) {
+        positionsMap[ec.position.id].candidates.push({
+          ...ec.candidate,
+          createdAt: new Date(ec.candidate.createdAt),
+          updatedAt: new Date(ec.candidate.updatedAt),
+          vote: ec.votes.map(v => ({
+            ...v,
+            createdAt: new Date(v.createdAt),
+          })),
+        });
+      }
     });
+
+    return {
+      ...election,
+      createdAt: new Date(election.createdAt),
+      updatedAt: new Date(election.updatedAt),
+      positions: Object.values(positionsMap),
+      organization: {
+        ...election.organization,
+        createdAt: new Date(election.organization.createdAt),
+        updatedAt: new Date(election.organization.updatedAt),
+      },
+    };
+  });
+
 
   return (
     <div className="container w-full space-y-4">
