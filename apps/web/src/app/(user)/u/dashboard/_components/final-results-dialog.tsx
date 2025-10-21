@@ -66,15 +66,15 @@ export default function FinalResultsDialog({
   const turnoutRate =
     eligibleVoters === 0 ? 0 : ((totalVotes / eligibleVoters) * 100).toFixed(1);
 
-  const getWinner = (
+  const getWinners = (
     position: Position & {
       candidates: Array<Candidate & { vote: Array<Vote> }>;
     }
   ) => {
-    if (position.candidates.length === 0) return null;
-    return position.candidates.reduce((prev, current) =>
-      current.vote.length > prev.vote.length ? current : prev
-    );
+    if (position.candidates.length === 0) return [];
+
+    const maxVotes = Math.max(...position.candidates.map((c) => c.vote.length));
+    return position.candidates.filter((c) => c.vote.length === maxVotes);
   };
 
   const positionsWithCandidates = election.positions.map((position) => {
@@ -93,7 +93,7 @@ export default function FinalResultsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl" finalFocus={menuTriggerRef}>
+      <DialogContent className="sm:max-w-2xl" finalFocus={menuTriggerRef}>
         <DialogHeader>
           <DialogTitle>Final Election Results</DialogTitle>
           <DialogDescription>Winners announced</DialogDescription>
@@ -146,7 +146,7 @@ export default function FinalResultsDialog({
             <ScrollArea className="h-80">
               <div className="space-y-4 pr-4">
                 {positionsWithCandidates.map((position) => {
-                  const winner = getWinner(position);
+                  const winners = getWinners(position);
                   const totalVotesForPosition = position.candidates.reduce(
                     (sum, candidate) => sum + candidate.vote.length,
                     0
@@ -154,7 +154,14 @@ export default function FinalResultsDialog({
                   const winnerPercentage =
                     totalVotesForPosition === 0
                       ? 0
-                      : (winner!.vote.length / totalVotesForPosition) * 100;
+                      : (winners[0].vote.length / totalVotesForPosition) * 100;
+
+                  const maxLength = 130;
+                  const text = winners[0]?.bio;
+                  const truncated =
+                    text.length > maxLength
+                      ? text.slice(0, maxLength) + "..."
+                      : text;
 
                   return (
                     <div
@@ -164,31 +171,86 @@ export default function FinalResultsDialog({
                       <p className="text-sm font-medium text-gray-600">
                         {position.name}
                       </p>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-500 text-lg font-bold text-white">
-                            👑
-                          </div>
-                          <div>
-                            <p className="text-lg font-bold text-gray-900">
-                              {winner?.name}
-                            </p>
-                            {winner?.bio && (
-                              <p className="text-sm text-gray-600">
-                                {winner.bio}
+                      {winners.length > 1 ? (
+                        <div className="space-y-2">
+                          <p className="text-sm font-semibold text-yellow-600">
+                            ⚖️ Tie!
+                          </p>
+                          {winners.map((winner) => {
+                            const maxLength = 130;
+                            const text = winner.bio;
+                            const truncated =
+                              text.length > maxLength
+                                ? text.slice(0, maxLength) + "..."
+                                : text;
+                            return (
+                              <div
+                                key={winner.id}
+                                className="flex shrink-0 items-center justify-between rounded-lg border border-yellow-200 p-4"
+                              >
+                                <div>
+                                  <p className="text-lg font-bold text-gray-900">
+                                    {winner.name}
+                                  </p>
+                                  {winner.bio && (
+                                    <Tooltip>
+                                      <TooltipTrigger>
+                                        <p className="text-sm text-gray-600 text-start">
+                                          {truncated}
+                                        </p>
+                                      </TooltipTrigger>
+                                      <TooltipContent className="max-w-lg">
+                                        {winner.bio}
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  )}
+                                </div>
+                                <div className="text-right">
+                                  <p className="text-2xl font-bold text-yellow-600">
+                                    {winner.vote.length}
+                                  </p>
+                                  <p className="text-sm text-gray-600">
+                                    {winnerPercentage.toFixed(1)}%
+                                  </p>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yellow-500 text-lg font-bold text-white">
+                              👑
+                            </div>
+                            <div>
+                              <p className="text-lg font-bold text-gray-900">
+                                {winners[0]?.name}
                               </p>
-                            )}
+                              {winners[0]?.bio && (
+                                <Tooltip>
+                                  <TooltipTrigger>
+                                    <p className="text-sm text-gray-600 text-start">
+                                      {truncated}
+                                    </p>
+                                  </TooltipTrigger>
+                                  <TooltipContent className="max-w-lg">
+                                    {winners[0].bio}
+                                  </TooltipContent>
+                                </Tooltip>
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-2xl font-bold text-yellow-600">
+                              {winners[0]?.vote.length}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                              {winnerPercentage.toFixed(1)}%
+                            </p>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="text-2xl font-bold text-yellow-600">
-                            {winner?.vote.length}
-                          </p>
-                          <p className="text-sm text-gray-600">
-                            {winnerPercentage.toFixed(1)}%
-                          </p>
-                        </div>
-                      </div>
+                      )}
                     </div>
                   );
                 })}
