@@ -17,14 +17,26 @@ export const dashboardRouter = router({
         const totalCandidates = await tx.candidate.count();
         const totalVotes = await tx.vote.count();
 
-        // Recent elections
+        // 🧮 Fetch recent elections with computed vote counts
         const recentElections = await tx.election.findMany({
           orderBy: { createdAt: "desc" },
           take: 5,
           include: {
+            _count: {
+              select: { vote: true },
+            },
             organization: { select: { id: true, name: true, shortName: true } },
           },
         });
+
+        // Add computed totalVotes for each election
+        const recentElectionsWithVotes = recentElections.map((e) => ({
+          id: e.id,
+          title: e.title,
+          status: e.status,
+          organization: e.organization,
+          totalVotes: e._count.vote, // ✅ uses relation count
+        }));
 
         return {
           elections: {
@@ -39,7 +51,7 @@ export const dashboardRouter = router({
           votes: {
             total: totalVotes,
           },
-          recentElections,
+          recentElections: recentElectionsWithVotes,
         };
       });
     }),
