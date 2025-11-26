@@ -35,12 +35,28 @@ export default function CandidateDetails({ candidate }: CandidateDetailsProps) {
     <Dialog>
       <DialogTrigger render={<Button variant="outline">View Details</Button>} />
       <DialogContent className="sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle className="text-2xl">{candidate.name}</DialogTitle>
-          <DialogDescription>Candidate ID: {candidate.id}</DialogDescription>
-        </DialogHeader>
-
         <div className="space-y-6">
+          <div className="flex justify-center">
+            {candidate.imageUrl ? (
+              <img
+                src={`http://localhost:3000${candidate.imageUrl}`}
+                alt={`${candidate.name} photo`}
+                className="w-48 h-48 object-cover rounded-full border-4 border-gray-200 shadow-lg"
+              />
+            ) : (
+              <div className="w-48 h-48 rounded-full bg-blue-500 border-4 border-gray-200 shadow-lg flex items-center justify-center">
+                <span className="text-white font-bold text-6xl">
+                  {candidate.name.charAt(0).toUpperCase()}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl font-bold">{candidate.name}</h2>
+            <p className="text-muted-foreground">Candidate ID: {candidate.id}</p>
+          </div>
+
           {candidate.bio && (
             <Card className="bg-muted/50 p-4">
               <h3 className="text-muted-foreground text-sm font-semibold">
@@ -92,3 +108,4 @@ export default function CandidateDetails({ candidate }: CandidateDetailsProps) {
     </Dialog>
   );
 }
+

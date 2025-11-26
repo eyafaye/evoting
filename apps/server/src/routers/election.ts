@@ -7,230 +7,460 @@ import { ElectionStatus } from "../../prisma/generated/enums";
 export const electionRouter = router({
   get: router({
     all: protectedProcedure.query(async () => {
-      return await prisma.election.findMany({
-        include: {
-          electionCandidate: {
-            include: {
-              position: true,
-              candidate: true,
-              votes: true,
-            },
-          },
-          organization: {
-            include: {
-              members: {
-                include: {
-                  user: true,
+      try {
+        console.log('🔍 Fetching all elections...');
+        
+        const elections = await prisma.election.findMany({
+          include: {
+            electionCandidate: {
+              include: {
+                position: {
+                  select: { id: true, name: true }
+                },
+                candidate: {
+                  select: {
+                    id: true,
+                    name: true,
+                    studentId: true,
+                    yearAndCourse: true,
+                    bio: true,
+                    contact: true,
+                    imageUrl: true,
+                    organizationId: true,
+                    createdAt: true,
+                    updatedAt: true
+                  }
+                },
+                votes: {
+                  select: { id: true, userId: true }
                 },
               },
             },
+            organization: {
+              select: {
+                id: true,
+                name: true,
+                members: {
+                  select: {
+                    id: true,
+                    user: {
+                      select: {
+                        id: true,
+                        name: true,
+                        email: true
+                      }
+                    }
+                  }
+                },
+              },
+            },
+            vote: {
+              select: {
+                id: true,
+                userId: true,
+                createdAt: true
+              }
+            },
+            positions: {
+              select: { id: true, name: true }
+            },
           },
-          vote: true,
-        },
-        orderBy: {
-          createdAt: "desc",
-        },
-      });
+          orderBy: {
+            createdAt: "desc",
+          },
+        });
+
+        console.log(`✅ Successfully fetched ${elections.length} elections`);
+        return elections;
+        
+      } catch (error: any) {
+        console.error('❌ Error in election.get.all:', {
+          message: error.message,
+          code: error.code,
+          stack: error.stack
+        });
+
+        // Handle specific Prisma errors
+        if (error.code === 'P2025') {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Required related records not found",
+          });
+        }
+
+        if (error.code === 'P2016') {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Database query error - required relation missing",
+          });
+        }
+
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to fetch elections. Please try again.",
+        });
+      }
     }),
+
     byOrganization: protectedProcedure
       .input(
         z.object({
-          organizationId: z.string().nullable(),
+          organizationId: z.string().min(1, "Organization ID is required"),
         })
       )
       .query(async ({ input }) => {
         const { organizationId } = input;
 
-        if (!organizationId) {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Organization ID is required.",
-          });
-        }
-
-        return await prisma.election.findMany({
-          where: {
-            organizationId: organizationId,
-          },
-          include: {
-            positions: true,
-            electionCandidate: {
-              include: {
-                position: true,
-                candidate: true,
-                votes: true,
-              },
+        try {
+          console.log(`🔍 Fetching elections for organization: ${organizationId}`);
+          
+          const elections = await prisma.election.findMany({
+            where: {
+              organizationId: organizationId,
             },
-            organization: {
-              include: {
-                members: {
-                  include: {
-                    user: true,
+            include: {
+              positions: {
+                select: { id: true, name: true }
+              },
+              electionCandidate: {
+                include: {
+                  position: {
+                    select: { id: true, name: true }
+                  },
+                  candidate: {
+                    select: {
+                      id: true,
+                      name: true,
+                      studentId: true,
+                      yearAndCourse: true,
+                      bio: true,
+                      contact: true,
+                      imageUrl: true,
+                      organizationId: true,
+                      createdAt: true,
+                      updatedAt: true
+                    }
+                  },
+                  votes: {
+                    select: { id: true, userId: true }
                   },
                 },
               },
+              organization: {
+                select: {
+                  id: true,
+                  name: true,
+                  members: {
+                    select: {
+                      id: true,
+                      user: {
+                        select: {
+                          id: true,
+                          name: true,
+                          email: true
+                        }
+                      }
+                    }
+                  },
+                },
+              },
+              vote: {
+                select: {
+                  id: true,
+                  userId: true,
+                  createdAt: true
+                }
+              },
             },
-            vote: true,
-          },
-          orderBy: {
-            createdAt: "desc",
-          },
-        });
+            orderBy: {
+              createdAt: "desc",
+            },
+          });
+
+          console.log(`✅ Found ${elections.length} elections for organization`);
+          return elections;
+          
+        } catch (error: any) {
+          console.error('❌ Error in election.byOrganization:', error);
+          
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to fetch organization elections",
+          });
+        }
       }),
+
     id: protectedProcedure
       .input(
         z.object({
-          id: z.string().min(1),
+          id: z.string().min(1, "Election ID is required"),
         })
       )
       .query(async ({ input }) => {
-        return await prisma.election.findFirst({
-          where: {
-            id: input.id,
-          },
-          include: {
-            vote: {
-              include: {
-                user: true,
-              },
+        try {
+          console.log(`🔍 Fetching election by ID: ${input.id}`);
+          
+          const election = await prisma.election.findFirst({
+            where: {
+              id: input.id,
             },
-            positions: true,
-            electionCandidate: {
-              include: {
-                position: true,
-                candidate: true,
-                votes: true,
+            include: {
+              vote: {
+                include: {
+                  user: {
+                    select: {
+                      id: true,
+                      name: true,
+                      email: true
+                    }
+                  },
+                },
               },
-            },
-            organization: {
-              include: {
-                members: {
-                  include: {
-                    user: true,
+              positions: {
+                select: { id: true, name: true }
+              },
+              electionCandidate: {
+                include: {
+                  position: {
+                    select: { id: true, name: true }
+                  },
+                  candidate: {
+                    select: {
+                      id: true,
+                      name: true,
+                      studentId: true,
+                      yearAndCourse: true,
+                      bio: true,
+                      contact: true,
+                      imageUrl: true,
+                      createdAt: true,
+                      updatedAt: true
+                    }
+                  },
+                  votes: {
+                    select: { id: true, userId: true }
+                  },
+                },
+              },
+              organization: {
+                select: {
+                  id: true,
+                  name: true,
+                  members: {
+                    select: {
+                      id: true,
+                      user: {
+                        select: {
+                          id: true,
+                          name: true,
+                          email: true
+                        }
+                      }
+                    }
                   },
                 },
               },
             },
-          },
-        });
+          });
+
+          if (!election) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Election not found",
+            });
+          }
+
+          console.log(`✅ Found election: ${election.title}`);
+          return election;
+          
+        } catch (error: any) {
+          if (error instanceof TRPCError) throw error;
+          
+          console.error('❌ Error in election.id:', error);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to fetch election",
+          });
+        }
       }),
+
     byUserOrganization: protectedProcedure
       .input(
         z.object({
-          userId: z.string().optional(),
-          organizationId: z.string().nullable(),
+          userId: z.string().min(1, "User ID is required"),
+          organizationId: z.string().min(1, "Organization ID is required"),
         })
       )
-      .query(async ({ input, ctx }) => {
+      .query(async ({ input }) => {
         const { userId, organizationId } = input;
 
-        if (!userId) {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "User ID is required.",
-          });
-        }
-
-        if (!organizationId) {
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Organization ID is required.",
-          });
-        }
-
-        const elections = await prisma.election.findMany({
-          where: {
-            organizationId: organizationId,
-          },
-          include: {
-            electionCandidate: {
-              include: {
-                position: true,
-                candidate: true,
-                votes: true,
-              },
+        try {
+          console.log(`🔍 Fetching elections for user ${userId} in org ${organizationId}`);
+          
+          const elections = await prisma.election.findMany({
+            where: {
+              organizationId: organizationId,
             },
-            positions: true,
-            vote: {
-              where: { userId },
-              include: {
-                electionCandidate: {
-                  include: {
-                    position: true,
+            include: {
+              electionCandidate: {
+                include: {
+                  position: {
+                    select: { id: true, name: true }
+                  },
+                  candidate: {
+                    select: {
+                      id: true,
+                      name: true,
+                      studentId: true,
+                      yearAndCourse: true,
+                      bio: true,
+                      contact: true,
+                      imageUrl: true,
+                      organizationId: true,
+                      createdAt: true,
+                      updatedAt: true
+                    }
+                  },
+                  votes: {
+                    select: { id: true, userId: true }
+                  },
+                },
+              },
+              positions: {
+                select: { id: true, name: true }
+              },
+              vote: {
+                where: { userId },
+                include: {
+                  electionCandidate: {
+                    include: {
+                      position: {
+                        select: { id: true, name: true }
+                      },
+                    },
                   },
                 },
               },
             },
-          },
-          orderBy: {
-            createdAt: "desc",
-          },
-        });
+            orderBy: {
+              createdAt: "desc",
+            },
+          });
 
-        const electionsWithVotedAll = elections.map((e) => {
-          const positionCount = e.positions.length;
-          const votedPositionIds = new Set(
-            e.vote
-              .map((v) => v.electionCandidate?.position?.id)
-              .filter((id): id is string => !!id)
-          );
-          const votedCount = votedPositionIds.size;
+          const electionsWithVotedAll = elections.map((election) => {
+            const positionCount = election.positions.length;
+            const votedPositionIds = new Set(
+              election.vote
+                .map((vote) => vote.electionCandidate?.position?.id)
+                .filter((id): id is string => !!id)
+            );
+            const votedCount = votedPositionIds.size;
 
-          return {
-            ...e,
-            hasVotedAllPositions: votedCount === positionCount,
-            hasVoted: votedCount > 0,
-          };
-        });
+            return {
+              ...election,
+              hasVotedAllPositions: votedCount === positionCount,
+              hasVoted: votedCount > 0,
+              votedCount,
+              positionCount,
+            };
+          });
 
-        return electionsWithVotedAll;
+          console.log(`✅ Processed ${electionsWithVotedAll.length} elections with vote status`);
+          return electionsWithVotedAll;
+          
+        } catch (error: any) {
+          console.error('❌ Error in election.byUserOrganization:', error);
+          
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to fetch user organization elections",
+          });
+        }
       }),
   }),
+
   delete: router({
     id: protectedProcedure
       .input(
         z.object({
-          id: z.string().min(1),
+          id: z.string().min(1, "Election ID is required"),
         })
       )
       .mutation(async ({ input }) => {
         try {
-          return await prisma.election.delete({
+          console.log(`🗑️ Deleting election: ${input.id}`);
+          
+          // Check if election exists first
+          const existingElection = await prisma.election.findUnique({
+            where: { id: input.id },
+          });
+
+          if (!existingElection) {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Election not found",
+            });
+          }
+
+          const deletedElection = await prisma.election.delete({
             where: {
               id: input.id,
             },
           });
-        } catch (err) {
+
+          console.log(`✅ Successfully deleted election: ${deletedElection.title}`);
+          return deletedElection;
+          
+        } catch (error: any) {
+          console.error('❌ Error deleting election:', error);
+          
+          if (error.code === 'P2025') {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "Election not found",
+            });
+          }
+
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "Failed to update election",
-            cause: err,
+            message: "Failed to delete election",
           });
         }
       }),
   }),
+
   create: protectedProcedure
     .input(
       z.object({
         title: z.string().min(1, "Election title is required"),
         description: z.string().min(1, "Description is required"),
-        startDate: z.string().transform((val) => new Date(val)),
-        endDate: z.string().transform((val) => new Date(val)),
+        startDate: z.string().min(1, "Start date is required").transform((val) => new Date(val)),
+        endDate: z.string().min(1, "End date is required").transform((val) => new Date(val)),
         positions: z.array(z.string().min(1, "Position name cannot be empty")),
         organizationId: z.string().min(1, "Organization is required"),
       })
     )
     .mutation(async ({ input }) => {
       try {
-        return await prisma.election.create({
+        console.log('📝 Creating new election...');
+        
+        // Validate dates
+        if (input.startDate >= input.endDate) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "End date must be after start date",
+          });
+        }
+
+        const election = await prisma.election.create({
           data: {
             title: input.title,
             description: input.description,
             startDate: input.startDate,
             endDate: input.endDate,
             positions: {
-              create: input.positions.map((pos) => ({
-                name: pos,
+              create: input.positions.map((positionName) => ({
+                name: positionName,
               })),
             },
             organization: {
@@ -241,28 +471,48 @@ export const electionRouter = router({
           },
           include: {
             positions: true,
+            organization: {
+              select: { id: true, name: true }
+            },
           },
         });
-      } catch (err) {
+
+        console.log(`✅ Successfully created election: ${election.title}`);
+        return election;
+        
+      } catch (error: any) {
+        console.error('❌ Error creating election:', error);
+        
+        if (error instanceof TRPCError) throw error;
+
+        if (error.code === 'P2003') {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Invalid organization ID",
+          });
+        }
+
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to create election",
-          cause: err,
         });
       }
     }),
+
   update: protectedProcedure
     .input(
       z.object({
-        id: z.string().min(1),
+        id: z.string().min(1, "Election ID is required"),
         title: z.string().min(1, "Election title is required").optional(),
         description: z.string().min(1, "Description is required").optional(),
         startDate: z
           .string()
+          .min(1, "Start date is required")
           .transform((val) => new Date(val))
           .optional(),
         endDate: z
           .string()
+          .min(1, "End date is required")
           .transform((val) => new Date(val))
           .optional(),
         status: z.enum(ElectionStatus).optional(),
@@ -277,21 +527,57 @@ export const electionRouter = router({
     )
     .mutation(async ({ input }) => {
       const { id, positions, ...rest } = input;
+      
       try {
-        const existing = await prisma.position.findMany({
-          where: { electionId: id },
+        console.log(`✏️ Updating election: ${id}`);
+        
+        // Check if election exists
+        const existingElection = await prisma.election.findUnique({
+          where: { id },
         });
 
-        const existingNames = existing.map((p) => p.name);
-        const incomingNames = positions ?? [];
+        if (!existingElection) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Election not found",
+          });
+        }
 
-        const toDelete = existing
-          .filter((p) => !incomingNames.includes(p.name))
-          .map((p) => p.id);
+        // Validate dates if provided
+        if (rest.startDate && rest.endDate && rest.startDate >= rest.endDate) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "End date must be after start date",
+          });
+        }
 
-        const toCreate = incomingNames.filter(
-          (name) => !existingNames.includes(name)
-        );
+        let positionUpdates = {};
+        
+        if (positions) {
+          const existingPositions = await prisma.position.findMany({
+            where: { electionId: id },
+          });
+
+          const existingNames = existingPositions.map((p) => p.name);
+          const incomingNames = positions;
+
+          const toDelete = existingPositions
+            .filter((p) => !incomingNames.includes(p.name))
+            .map((p) => p.id);
+
+          const toCreate = incomingNames.filter(
+            (name) => !existingNames.includes(name)
+          );
+
+          positionUpdates = {
+            positions: {
+              deleteMany: {
+                id: { in: toDelete },
+              },
+              create: toCreate.map((name) => ({ name })),
+            },
+          };
+        }
 
         const updatedElection = await prisma.election.update({
           where: { id },
@@ -304,34 +590,43 @@ export const electionRouter = router({
             ...(rest.organizationId && {
               organization: { connect: { id: rest.organizationId } },
             }),
-            ...(positions && {
-              positions: {
-                deleteMany: {
-                  id: { in: toDelete },
-                },
-                create: toCreate.map((name) => ({ name })),
-              },
-            }),
+            ...positionUpdates,
           },
           include: {
             positions: true,
+            organization: {
+              select: { id: true, name: true }
+            },
           },
         });
 
+        console.log(`✅ Successfully updated election: ${updatedElection.title}`);
         return updatedElection;
-      } catch (err) {
+        
+      } catch (error: any) {
+        console.error('❌ Error updating election:', error);
+        
+        if (error instanceof TRPCError) throw error;
+
+        if (error.code === 'P2025') {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Election not found",
+          });
+        }
+
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Failed to update election",
-          cause: err,
         });
       }
     }),
+
   position: router({
     addCandidate: protectedProcedure
       .input(
         z.object({
-          candidateId: z.string().min(1, "Candidate ID is required").optional(),
+          candidateId: z.string().min(1, "Candidate ID is required"),
           positionId: z.string().min(1, "Position ID is required"),
           electionId: z.string().min(1, "Election ID is required"),
         })
@@ -340,39 +635,40 @@ export const electionRouter = router({
         const { candidateId, positionId, electionId } = input;
 
         try {
-          if (!candidateId) {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message: "Candidate ID is required.",
-            });
-          }
-
+          console.log(`👥 Adding candidate ${candidateId} to position ${positionId} in election ${electionId}`);
+          
+          // Verify position exists and belongs to election
           const position = await prisma.position.findFirst({
             where: {
               id: positionId,
               electionId,
             },
-            include: { election: true },
+            include: { 
+              election: {
+                select: { id: true, title: true, status: true }
+              } 
+            },
           });
 
           if (!position) {
             throw new TRPCError({
               code: "NOT_FOUND",
-              message:
-                "Position not found or does not belong to the specified election.",
+              message: "Position not found or does not belong to the specified election.",
             });
           }
 
+          // Check if election is upcoming
           if (position.election.status !== "UPCOMING") {
             throw new TRPCError({
               code: "BAD_REQUEST",
-              message:
-                "Candidates can only be assigned to positions in upcoming elections.",
+              message: "Candidates can only be assigned to positions in upcoming elections.",
             });
           }
 
+          // Verify candidate exists
           const candidate = await prisma.candidate.findUnique({
             where: { id: candidateId },
+            select: { id: true, name: true }
           });
 
           if (!candidate) {
@@ -382,8 +678,12 @@ export const electionRouter = router({
             });
           }
 
+          // Check if candidate is already in this election
           const existing = await prisma.electionCandidate.findFirst({
-            where: { candidateId, electionId },
+            where: { 
+              candidateId, 
+              electionId 
+            },
           });
 
           if (existing) {
@@ -393,6 +693,7 @@ export const electionRouter = router({
             });
           }
 
+          // Add candidate to election position
           const electionCandidate = await prisma.electionCandidate.create({
             data: {
               electionId,
@@ -400,20 +701,46 @@ export const electionRouter = router({
               positionId,
             },
             include: {
-              candidate: true,
-              election: true,
-              position: true,
+              candidate: {
+                select: {
+                  id: true,
+                  name: true,
+                  studentId: true,
+                  yearAndCourse: true,
+                  bio: true,
+                  contact: true,
+                  imageUrl: true,
+                  createdAt: true,
+                  updatedAt: true
+                }
+              },
+              election: {
+                select: { id: true, title: true }
+              },
+              position: {
+                select: { id: true, name: true }
+              },
             },
           });
 
+          console.log(`✅ Successfully added candidate ${candidate.name} to position`);
           return electionCandidate;
-        } catch (err) {
-          if (err instanceof TRPCError) throw err;
+          
+        } catch (error: any) {
+          console.error('❌ Error adding candidate to position:', error);
+          
+          if (error instanceof TRPCError) throw error;
+
+          if (error.code === 'P2003') {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Invalid candidate, position, or election ID",
+            });
+          }
 
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
-            message: "Failed to add candidate to election.",
-            cause: err,
+            message: "Failed to add candidate to election position",
           });
         }
       }),

@@ -100,7 +100,7 @@ export default function EditRuleDialog({ rule }: EditRuleDialogProps) {
                       name={field.name}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      placeholder="Brief description of the organization"
+                      placeholder="Brief description of the rules and regulations"
                       onChange={(e) => field.handleChange(e.target.value)}
                       disabled={isSubmitting}
                       className="h-80 break-all"
@@ -126,7 +126,7 @@ export default function EditRuleDialog({ rule }: EditRuleDialogProps) {
                   variant="outline"
                   disabled={state.isSubmitting || state.isPristine}
                 >
-                  Update Organization
+                  Update Rules and Regulations
                 </Button>
               )}
             </form.Subscribe>

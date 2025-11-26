@@ -1,10 +1,11 @@
 "use client";
 
 import React from "react";
-import { AlertCircle, BarChart3, Clock, TrendingUp, Users } from "lucide-react";
+import { AlertCircle, BarChart3, Clock, Download, TrendingUp, Users } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -66,12 +67,111 @@ export default function DetailsDialog({
   const turnoutRate =
     eligibleVoters === 0 ? 0 : ((totalVotes / eligibleVoters) * 100).toFixed(1);
 
+  const handleDownloadPDF = () => {
+    // Create PDF content
+    const printContent = `
+      <html>
+        <head>
+          <title>Election Results - ${election.title}</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            .header { text-align: center; margin-bottom: 30px; }
+            .election-title { font-size: 24px; font-weight: bold; margin-bottom: 10px; }
+            .election-info { margin-bottom: 20px; }
+            .position { margin-bottom: 20px; border: 1px solid #ccc; padding: 15px; }
+            .position-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+            .candidate { margin-bottom: 10px; padding: 10px; border: 1px solid #eee; }
+            .candidate-name { font-weight: bold; }
+            .candidate-info { margin-top: 5px; font-size: 12px; }
+            .stats { margin-top: 20px; display: flex; justify-content: space-around; }
+            .stat { text-align: center; }
+            .stat-number { font-size: 24px; font-weight: bold; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="election-title">${election.title}</div>
+            <div class="election-info">
+              <p><strong>Description:</strong> ${election.description}</p>
+              <p><strong>Status:</strong> ${election.status}</p>
+              <p><strong>Start Date:</strong> ${new Date(election.startDate).toLocaleDateString()}</p>
+              <p><strong>End Date:</strong> ${new Date(election.endDate).toLocaleDateString()}</p>
+              <p><strong>Organization:</strong> ${election.organization.name}</p>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-number">${totalVotes}</div>
+              <div>Total Votes</div>
+            </div>
+            <div class="stat">
+              <div class="stat-number">${eligibleVoters}</div>
+              <div>Eligible Voters</div>
+            </div>
+            <div class="stat">
+              <div class="stat-number">${turnoutRate}%</div>
+              <div>Turnout Rate</div>
+            </div>
+          </div>
+
+          ${election.positions.map(position => {
+            const candidatesForPosition = election.electionCandidate.filter(
+              ec => ec.positionId === position.id
+            );
+            const totalVotesForPosition = candidatesForPosition.reduce(
+              (sum, ec) => sum + ec.votes.length,
+              0
+            );
+
+            return `
+              <div class="position">
+                <div class="position-title">${position.name}</div>
+                ${candidatesForPosition.map((ec, index) => {
+                  const { candidate, votes } = ec;
+                  const percentage = totalVotesForPosition === 0
+                    ? 0
+                    : (votes.length / totalVotesForPosition) * 100;
+
+                  return `
+                    <div class="candidate">
+                      <div class="candidate-name">${index + 1}. ${candidate.name}</div>
+                      <div class="candidate-info">
+                        Student ID: ${candidate.studentId}<br>
+                        Year & Course: ${candidate.yearAndCourse}<br>
+                        Contact: ${candidate.contact}<br>
+                        Votes: ${votes.length} (${percentage.toFixed(1)}%)
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }).join('')}
+        </body>
+      </html>
+    `;
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(printContent);
+      printWindow.document.close();
+      printWindow.print();
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[90vw]" finalFocus={menuTriggerRef}>
         <DialogHeader>
           <DialogTitle>Election Data</DialogTitle>
           <DialogDescription>View election data and results</DialogDescription>
+          {election.status === "COMPLETED" && (
+            <Button onClick={handleDownloadPDF} className="ml-auto">
+              <Download className="mr-2 h-4 w-4" />
+              Download PDF
+            </Button>
+          )}
         </DialogHeader>
         <Card>
           <CardHeader>

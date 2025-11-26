@@ -43,11 +43,12 @@ export const candidateRouter = router({
         yearAndCourse: z.string().min(1, "Year and course is required"),
         studentId: z.string().min(1, "Student ID is required"),
         contact: z.string().min(1, "Contact is required"),
+        imageUrl: z.string().optional(),
         organizationId: z.string().min(1, "Organization ID is required"),
       })
     )
     .mutation(async ({ input }) => {
-      const { name, bio, yearAndCourse, studentId, contact, organizationId } =
+      const { name, bio, yearAndCourse, studentId, contact, imageUrl, organizationId } =
         input;
 
       // const position = await prisma.position.findUnique({
@@ -91,6 +92,7 @@ export const candidateRouter = router({
           yearAndCourse,
           studentId,
           contact,
+          imageUrl,
           organizationId,
         },
       });
@@ -109,6 +111,7 @@ export const candidateRouter = router({
           .optional(),
         studentId: z.string().min(1, "Student ID is required").optional(),
         contact: z.string().min(1, "Contact is required").optional(),
+        imageUrl: z.string().optional(),
       })
     )
     .mutation(async ({ input }) => {
@@ -182,6 +185,10 @@ export const candidateRouter = router({
               "Cannot delete candidate once the election is active or completed",
           });
         }
+
+        await prisma.candidate.delete({
+          where: { id },
+        });
 
         return { success: true };
       }),

@@ -2,7 +2,7 @@ import React from "react";
 import { trpc } from "@/utils/trpc";
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, Plus, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import z from "zod";
 
@@ -30,6 +30,11 @@ export default function CreateCandidateDialog({
   const [open, setOpen] = React.useState(false);
   const qc = useQueryClient();
   const { mutateAsync } = useMutation(trpc.candidate.create.mutationOptions());
+  const [imageFile, setImageFile] = React.useState<File | null>(null);
+  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
+  const [isUploading, setIsUploading] = React.useState(false);
+  const [uploadSuccess, setUploadSuccess] = React.useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const form = useForm({
     defaultValues: {
@@ -38,8 +43,40 @@ export default function CreateCandidateDialog({
       yearAndCourse: "",
       studentId: "",
       contact: "",
+      imageUrl: "",
     },
     onSubmit: async ({ value }) => {
+      let finalImageUrl = value.imageUrl;
+
+      // Upload image if a file was selected
+      if (imageFile) {
+        setIsUploading(true);
+        try {
+          const formData = new FormData();
+          formData.append("file", imageFile);
+
+          const response = await fetch("http://localhost:3000/api/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to upload image");
+          }
+
+          const result = await response.json();
+          finalImageUrl = result.url;
+          setUploadSuccess(true);
+          toast.success("Image uploaded successfully!");
+        } catch (error) {
+          console.error("Upload error:", error);
+          toast.error("Failed to upload image");
+          setIsUploading(false);
+          return;
+        }
+        setIsUploading(false);
+      }
+
       await mutateAsync(
         {
           bio: value.bio,
@@ -47,6 +84,7 @@ export default function CreateCandidateDialog({
           yearAndCourse: value.yearAndCourse,
           studentId: value.studentId,
           contact: value.contact,
+          imageUrl: finalImageUrl,
           organizationId: organizationId,
         },
         {
@@ -56,6 +94,9 @@ export default function CreateCandidateDialog({
             });
             form.reset();
             setOpen(false);
+            setImageFile(null);
+            setImagePreview(null);
+            setUploadSuccess(false);
             toast.success("Candidate created successfully");
           },
           onError: (error) => {
@@ -72,6 +113,7 @@ export default function CreateCandidateDialog({
         yearAndCourse: z.string().min(1, "Year and course is required"),
         studentId: z.string().min(1, "Student ID is required"),
         contact: z.string().min(1, "Contact is required"),
+        imageUrl: z.string(),
       }),
     },
   });
@@ -239,6 +281,79 @@ export default function CreateCandidateDialog({
               </form.Subscribe>
             )}
           </form.Field> */}
+          <div className="flex flex-col gap-2">
+            <Label>Image</Label>
+            <div className="flex flex-col gap-2">
+              {uploadSuccess && (
+                <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+                    <svg className="w-2 h-2 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <span className="text-sm text-green-700 font-medium">Image uploaded successfully!</span>
+                </div>
+              )}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="flex items-center gap-2 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 border-blue-200 hover:border-blue-300 transition-all duration-200"
+                >
+                  <Upload className="h-4 w-4 text-blue-600" />
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="animate-spin h-4 w-4" />
+                      Uploading...
+                    </>
+                  ) : uploadSuccess ? (
+                    "Change Image"
+                  ) : (
+                    "Upload Image"
+                  )}
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setImageFile(file);
+                      setUploadSuccess(false);
+                      const reader = new FileReader();
+                      reader.onload = (e) => {
+                        setImagePreview(e.target?.result as string);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                />
+                {(imageFile || uploadSuccess) && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setImageFile(null);
+                      setImagePreview(null);
+                      setUploadSuccess(false);
+                      form.setFieldValue("imageUrl", "");
+                      if (fileInputRef.current) {
+                        fileInputRef.current.value = "";
+                      }
+                    }}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
           <form.Field name="bio">
             {(field) => (
               <form.Subscribe selector={(state) => state.isSubmitting}>

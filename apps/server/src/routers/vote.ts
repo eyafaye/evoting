@@ -110,4 +110,34 @@ export const voteRouter = router({
         message: "Vote submitted successfully",
       };
     }),
+  getByUser: protectedProcedure
+    .input(
+      z.object({
+        electionId: z.string().min(1, "Election ID is required"),
+      })
+    )
+    .query(async ({ input, ctx }) => {
+      const { electionId } = input;
+      const userId = ctx.session.user.id;
+
+      const votes = await prisma.vote.findMany({
+        where: {
+          electionId,
+          userId,
+        },
+        include: {
+          electionCandidate: {
+            include: {
+              candidate: true,
+              position: true,
+            },
+          },
+        },
+        orderBy: {
+          createdAt: "asc",
+        },
+      });
+
+      return votes;
+    }),
 });

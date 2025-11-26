@@ -32,8 +32,8 @@
   ],
   "exclude": ["./node_modules"],
   "references": [
-    {
-      "path": "../server"
-    }
+    // {
+    //   "path": "../server"
+    // }
   ]
 }

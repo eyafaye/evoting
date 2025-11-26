@@ -18,6 +18,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "EBoto",
   description: "EBoto",
+  icons: {
+    icon: "/images/logo.png",
+  },
 };
 
 export default function RootLayout({

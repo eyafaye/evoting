@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DataTable } from "@/components/data-table/data-table";
 
 import UpdateOrgDialog from "../../_components/update-org-dialog";
+import AddMembersDialog from "./add-members-dialog";
 import { columns } from "./columns";
 import { membersColumns } from "./members-column";
 
@@ -104,7 +105,10 @@ export default function Page({ id }: PageProps) {
         </TabsList>
         <TabsContent value="members">
           <div className="mt-2 space-y-2">
-            <h2 className="text-xl font-bold text-gray-900">Members</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-gray-900">Members</h2>
+              <AddMembersDialog organizationId={id} />
+            </div>
             <DataTable
               columns={membersColumns}
               data={transformedMembersData}

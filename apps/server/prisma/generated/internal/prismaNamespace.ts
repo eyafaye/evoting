@@ -1455,6 +1455,7 @@ export const CandidateScalarFieldEnum = {
   studentId: 'studentId',
   yearAndCourse: 'yearAndCourse',
   contact: 'contact',
+  imageUrl: 'imageUrl',
   organizationId: 'organizationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

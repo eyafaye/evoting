@@ -17,6 +17,7 @@ import { RadioGroup } from "@/components/ui/radio-group";
 import Loader from "@/components/loader";
 
 import { CandidateCard } from "./candidate-card";
+import VoteConfirmationDialog from "./vote-confirmation-dialog";
 
 interface PageProps {
   id: string;
@@ -30,6 +31,7 @@ export default function Page({ id }: PageProps) {
   const [selectedCandidates, setSelectedCandidates] = useState<
     Record<string, string>
   >({});
+  const [showConfirmation, setShowConfirmation] = useState(false);
 
   const {
     data: election,
@@ -39,6 +41,17 @@ export default function Page({ id }: PageProps) {
 
   const { mutateAsync: submitVote, isPending: isSubmittingVote } = useMutation(
     trpc.vote.submit.mutationOptions()
+  );
+
+  const hasVoted =
+    session?.user?.id &&
+    election?.vote.some((vote) => vote.userId === session.user.id);
+
+  const { data: userVotes } = useQuery(
+    trpc.vote.getByUser.queryOptions(
+      { electionId: id },
+      { enabled: !!session?.user && !!hasVoted }
+    )
   );
 
   const handleCandidateSelect = (positionId: string, candidateId: string) => {
@@ -55,8 +68,13 @@ export default function Page({ id }: PageProps) {
     );
   };
 
-  const handleSubmitVote = async () => {
+  const handleSubmitVote = () => {
     if (!canSubmitVote() || !election) return;
+    setShowConfirmation(true);
+  };
+
+  const handleConfirmVote = async () => {
+    if (!election) return;
 
     const votes = Object.entries(selectedCandidates).map(
       ([positionId, candidateId]) => ({
@@ -76,10 +94,12 @@ export default function Page({ id }: PageProps) {
             queryKey: trpc.election.get.id.queryKey(),
           });
           toast.success("Vote submitted successfully!");
+          setShowConfirmation(false);
           router.push("/u/dashboard/elections");
         },
         onError: (error: any) => {
           toast.error(error.message || "Failed to submit vote");
+          setShowConfirmation(false);
         },
       }
     );
@@ -91,7 +111,7 @@ export default function Page({ id }: PageProps) {
     if (!position) return [];
 
     return election.electionCandidate
-      .filter((ec) => ec.position?.id === positionId)
+      .filter((ec) => ec.position?.id === positionId && ec.candidate)
       .map((ec) => ({
         ...ec.candidate,
         position: ec.position,
@@ -222,13 +242,13 @@ export default function Page({ id }: PageProps) {
               <div className="flex justify-between">
                 <span className="font-medium text-gray-700">Start Date:</span>
                 <span className="text-gray-900">
-                  {format(election.startDate, "PPpp")}
+                  {format(new Date(election.startDate), "PPpp")}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="font-medium text-gray-700">End Date:</span>
                 <span className="text-gray-900">
-                  {format(election.endDate, "PPpp")}
+                  {format(new Date(election.endDate), "PPpp")}
                 </span>
               </div>
             </div>
@@ -244,10 +264,6 @@ export default function Page({ id }: PageProps) {
     );
   }
 
-  const hasVoted =
-    session?.user?.id &&
-    election.vote.some((vote) => vote.userId === session.user.id);
-
   if (hasVoted) {
     return (
       <div className="container w-full space-y-4">
@@ -255,19 +271,18 @@ export default function Page({ id }: PageProps) {
           <ArrowLeft />
           <span>Back to Elections</span>
         </Button>
-        <div className="flex flex-col items-center justify-center p-8 text-center">
-          <div className="mb-6 rounded-full bg-green-100 p-4">
+        <div className="flex flex-col items-center justify-center p-2 text-center">
+          {/* <div className="mb-6 rounded-full bg-green-100 p-4">
             <Vote className="h-12 w-12 text-green-600" />
-          </div>
+          </div> */}
           <h1 className="mb-4 text-3xl font-bold text-gray-900">
-            Vote Already Submitted
+            Your Vote Has Been Submitted
           </h1>
-          <p className="mb-6 max-w-md text-lg text-gray-600">
-            You have already voted in this election. Thank you for
-            participating!
-          </p>
-          <div className="mb-6 rounded-lg border-2 border-blue-300 bg-blue-50 p-6">
-            <h3 className="mb-4 text-lg font-bold text-blue-900 uppercase">
+          {/* <p className="mb-6 max-w-md text-lg text-gray-600">
+            Thank you for participating in this election. Here are your selections:
+          </p> */}
+           <div className="mb-6 rounded-lg border-2 border-green-300 bg-green-50 p-6 w-full max-w-2xl">
+            <h3 className="mb-4 text-lg font-bold text-green-900 uppercase">
               Election Details
             </h3>
             <div className="space-y-2 text-left">
@@ -282,17 +297,38 @@ export default function Page({ id }: PageProps) {
               <div className="flex justify-between">
                 <span className="font-medium text-gray-700">Start Date:</span>
                 <span className="text-gray-900">
-                  {format(election.startDate, "PPpp")}
+                  {format(new Date(election.startDate), "PPpp")}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="font-medium text-gray-700">End Date:</span>
                 <span className="text-gray-900">
-                  {format(election.endDate, "PPpp")}
+                  {format(new Date(election.endDate), "PPpp")}
                 </span>
               </div>
             </div>
           </div>
+          <div className="mb-6 w-full max-w-2xl rounded-lg border-2 border-blue-300 bg-blue-50 p-6">
+            <h3 className="mb-4 text-lg font-bold text-blue-900 uppercase">
+              Your Votes
+            </h3>
+            <div className="space-y-3">
+              {userVotes?.map((vote) => (
+                <div
+                  key={vote.id}
+                  className="flex items-center justify-between border-b border-gray-200 pb-2 last:border-b-0"
+                >
+                  <span className="font-medium text-gray-700">
+                    {vote.electionCandidate?.position?.name}:
+                  </span>
+                  <span className="font-semibold text-blue-600">
+                    {vote.electionCandidate?.candidate.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+         
           <Button
             onClick={() => router.push("/u/dashboard/elections")}
             className="bg-blue-600 hover:bg-blue-700"
@@ -454,6 +490,16 @@ export default function Page({ id }: PageProps) {
           </div>
         </div>
       </div>
+
+      <VoteConfirmationDialog
+        open={showConfirmation}
+        onOpenChange={setShowConfirmation}
+        selectedCandidates={selectedCandidates}
+        positions={election.positions}
+        getCandidatesForPosition={getCandidatesForPosition}
+        onConfirm={handleConfirmVote}
+        isSubmitting={isSubmittingVote}
+      />
     </div>
   );
 }

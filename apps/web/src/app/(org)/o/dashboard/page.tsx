@@ -184,33 +184,33 @@ function OrganizationDetails({ data, session }: OrganizationDetailsProps) {
         <React.Fragment>
           <Card className="group hover:border-primary/30 transition-all duration-300 hover:shadow-lg md:col-span-1 lg:col-span-2">
             <CardHeader className="space-y-4">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+              <div className="text-center items-center justify-between">
+                <CardTitle className=" text-sm font-medium tracking-wide uppercase leading-none font-semibold">
                   Total Members
                 </CardTitle>
-                <div className="bg-primary/10 text-primary group-hover:bg-primary/20 rounded-full p-2.5 transition-colors">
+                {/* <div className="bg-primary/10 text-primary group-hover:bg-primary/20 rounded-full p-2.5 transition-colors">
                   <Users className="h-5 w-5" />
-                </div>
+                </div> */}
               </div>
-              <div className="flex items-baseline gap-2">
+              <div className="text-center items-baseline gap-2">
                 <p className="text-foreground text-4xl font-bold tracking-tight">
                   {selectedOrg?.members?.length ?? 0}
                 </p>
-                <TrendingUp className="h-5 w-5 text-green-500" />
+                {/* <TrendingUp className="h-5 w-5 text-green-500" /> */}
               </div>
             </CardHeader>
           </Card>
           <Card className="group hover:border-primary/30 transition-all duration-300 hover:shadow-lg md:col-span-1 lg:col-span-2">
             <CardHeader className="space-y-4">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+              <div className="text-center items-center justify-between">
+                <CardTitle className=" text-sm font-medium tracking-wide uppercase leading-none font-semibold">
                   Total Elections
                 </CardTitle>
-                <div className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-medium tracking-wide uppercase">
+                {/* <div className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-medium tracking-wide uppercase">
                   <Vote className="h-5 w-5" />
-                </div>
+                </div> */}
               </div>
-              <div className="flex items-baseline gap-2">
+              <div className="text-center items-baseline gap-2">
                 <p className="text-foreground text-4xl font-bold tracking-tight">
                   {selectedOrg?.elections?.length ?? 0}
                 </p>

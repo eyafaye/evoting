@@ -3,6 +3,7 @@
 import type React from "react";
 import { Award, BarChart3, CheckCircle, Users } from "lucide-react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -151,13 +152,28 @@ export default function FinalResultsDialog({
                     (sum, candidate) => sum + candidate.vote.length,
                     0
                   );
+
+                  if (winners.length === 0) {
+                    return (
+                      <div
+                        key={position.name}
+                        className="space-y-2 rounded-lg bg-gray-50 p-4"
+                      >
+                        <p className="text-sm font-medium text-gray-600">
+                          {position.name}
+                        </p>
+                        <p className="text-sm text-gray-500">No winner</p>
+                      </div>
+                    );
+                  }
+
                   const winnerPercentage =
                     totalVotesForPosition === 0
                       ? 0
                       : (winners[0].vote.length / totalVotesForPosition) * 100;
 
                   const maxLength = 130;
-                  const text = winners[0]?.bio;
+                  const text = winners[0]?.bio || "";
                   const truncated =
                     text.length > maxLength
                       ? text.slice(0, maxLength) + "..."
@@ -177,33 +193,29 @@ export default function FinalResultsDialog({
                             ⚖️ Tie!
                           </p>
                           {winners.map((winner) => {
-                            const maxLength = 130;
-                            const text = winner.bio;
-                            const truncated =
-                              text.length > maxLength
-                                ? text.slice(0, maxLength) + "..."
-                                : text;
                             return (
                               <div
                                 key={winner.id}
                                 className="flex shrink-0 items-center justify-between rounded-lg border border-yellow-200 p-4"
                               >
-                                <div>
-                                  <p className="text-lg font-bold text-gray-900">
-                                    {winner.name}
-                                  </p>
-                                  {winner.bio && (
-                                    <Tooltip>
-                                      <TooltipTrigger>
-                                        <p className="text-sm text-gray-600 text-start">
-                                          {truncated}
-                                        </p>
-                                      </TooltipTrigger>
-                                      <TooltipContent className="max-w-lg">
-                                        {winner.bio}
-                                      </TooltipContent>
-                                    </Tooltip>
-                                  )}
+                                <div className="flex items-center space-x-3">
+                                  <Avatar className="h-10 w-10">
+                                    <AvatarImage
+                                      src={winner.imageUrl ? `http://localhost:3000${winner.imageUrl}` : undefined}
+                                      alt={winner.name}
+                                    />
+                                    <AvatarFallback>
+                                      {winner.name.charAt(0)}
+                                    </AvatarFallback>
+                                  </Avatar>
+                                  <div>
+                                    <p className="text-lg font-bold text-gray-900">
+                                      {winner.name}
+                                    </p>
+                                    <p className="text-sm text-gray-600">
+                                      {winner.studentId} - {winner.yearAndCourse}
+                                    </p>
+                                  </div>
                                 </div>
                                 <div className="text-right">
                                   <p className="text-2xl font-bold text-yellow-600">
@@ -220,25 +232,22 @@ export default function FinalResultsDialog({
                       ) : (
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-yellow-500 text-lg font-bold text-white">
-                              👑
-                            </div>
+                            <Avatar className="h-16 w-16">
+                              <AvatarImage
+                                src={winners[0]?.imageUrl ? `http://localhost:3000${winners[0].imageUrl}` : undefined}
+                                alt={winners[0]?.name}
+                              />
+                              <AvatarFallback>
+                                {winners[0]?.name.charAt(0)}
+                              </AvatarFallback>
+                            </Avatar>
                             <div>
                               <p className="text-lg font-bold text-gray-900">
                                 {winners[0]?.name}
                               </p>
-                              {winners[0]?.bio && (
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <p className="text-sm text-gray-600 text-start">
-                                      {truncated}
-                                    </p>
-                                  </TooltipTrigger>
-                                  <TooltipContent className="max-w-lg">
-                                    {winners[0].bio}
-                                  </TooltipContent>
-                                </Tooltip>
-                              )}
+                              <p className="text-sm text-gray-600">
+                                {winners[0]?.studentId} - {winners[0]?.yearAndCourse}
+                              </p>
                             </div>
                           </div>
                           <div className="text-right">

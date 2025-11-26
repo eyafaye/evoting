@@ -139,7 +139,7 @@ export default function Page({ id }: PageProps) {
                     .filter((ec) => ec.positionId === position.id)
                     .map(({ candidate }) => {
                       const maxLength = 100;
-                      const text = candidate.bio;
+                      const text = candidate.bio || "";
                       const truncated =
                         text.length > maxLength
                           ? text.slice(0, maxLength) + "..."
@@ -149,29 +149,35 @@ export default function Page({ id }: PageProps) {
                           key={candidate.id}
                           className="flex items-start justify-between rounded-lg border p-4"
                         >
-                          <div className="space-y-2">
-                            <h4 className="font-medium">{candidate.name}</h4>
-                            <div className="text-sm">
-                              <p>
-                                <span className="font-medium">Year:</span>{" "}
-                                {candidate.yearAndCourse}
-                              </p>
+                          <div className="flex items-start space-x-4">
+                            {candidate.imageUrl ? (
+                              <img
+                                src={`http://localhost:3000${candidate.imageUrl}`}
+                                alt={`${candidate.name} photo`}
+                                className="w-16 h-16 object-cover rounded-full border-2 border-gray-200 shadow-sm flex-shrink-0"
+                              />
+                            ) : (
+                              <div className="w-16 h-16 rounded-full bg-blue-500 border-2 border-gray-200 shadow-sm flex items-center justify-center flex-shrink-0">
+                                <span className="text-white font-bold text-lg">
+                                  {candidate.name.charAt(0).toUpperCase()}
+                                </span>
+                              </div>
+                            )}
+                            <div className="space-y-2 flex-1">
+                              <h4 className="font-medium">{candidate.name}</h4>
+                              <div className="text-sm">
+                                <p>
+                                  <span className="font-medium">Year:</span>{" "}
+                                  {candidate.yearAndCourse}
+                                </p>
+                              </div>
+                              <div className="text-sm">
+                                <p>
+                                  <span className="font-medium">Bio:</span>{" "}
+                                  {truncated}
+                                </p>
+                              </div>
                             </div>
-                            <div className="text-sm">
-                              <p>
-                                <span className="font-medium">Bio:</span>{" "}
-                                {truncated}
-                              </p>
-                            </div>
-                            {/* {candidate.party && (
-                          <Badge
-                            variant="secondary"
-                            className="bg-primary/10 text-primary hover:bg-primary/20 font-medium"
-                          >
-                            <MapPin className="mr-1 h-3 w-3" />
-                            {candidate.party}
-                          </Badge>
-                        )} */}
                           </div>
                           <div className="flex space-x-2">
                             {data.status === "UPCOMING" && (

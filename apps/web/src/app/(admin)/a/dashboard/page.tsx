@@ -68,10 +68,10 @@ export default function Page() {
       <h1 className="text-2xl font-semibold">Welcome, {session?.user.name}</h1>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-3 gap-6 text-center">
         <Card>
           <CardHeader>
-            <CardTitle>Total Elections</CardTitle>
+            <CardTitle>TOTAL ELECTIONS</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">{data.elections.total}</p>
@@ -79,7 +79,7 @@ export default function Page() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Active Elections</CardTitle>
+            <CardTitle>ACTIVE ELECTIONS</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">{data.elections.active}</p>
@@ -87,7 +87,7 @@ export default function Page() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Total Votes</CardTitle>
+            <CardTitle>TOTAL VOTES</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">{data.votes.total}</p>
