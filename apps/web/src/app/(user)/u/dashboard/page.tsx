@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BarChart3, Loader2, Vote } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
+import { useOrgStore } from "@/hooks/use-org-store";
 import {
   Card,
   CardContent,
@@ -17,14 +18,13 @@ import Loader from "@/components/loader";
 
 export default function Home() {
   const { data: session, isPending, error } = authClient.useSession();
+  const { orgId } = useOrgStore();
 
   const { data, isLoading, isError } = useQuery(
-    trpc.organization.get.byUser.queryOptions(
-      { userId: session?.user.id },
-      {
-        enabled: !!session && !isPending,
-      }
-    )
+        trpc.election.get.byUserOrganization.queryOptions(
+          { userId: session?.user?.id as any, organizationId: orgId as any },
+          { enabled: !!session?.user && !!orgId }
+        )
   );
 
   if (isLoading) {
@@ -90,9 +90,9 @@ export default function Home() {
           </CardHeader>
           <CardContent>
             {(() => {
-              const allElections = data.flatMap((org) => org.elections);
+              const allElections = (data as any).flatMap((org: any) => org.elections);
               const activeElections = allElections.filter(
-                (election) => election.status === "ACTIVE"
+                (election: any) => election.status === "ACTIVE"
               );
               const progress =
                 allElections.length > 0
@@ -141,9 +141,9 @@ export default function Home() {
           </CardHeader>
           <CardContent>
             {(() => {
-              const allElections = data.flatMap((org) => org.elections);
+              const allElections = (data as any).flatMap((org: any) => org.elections);
               const completedElections = allElections.filter(
-                (election) => election.status === "COMPLETED"
+                (election: any) => election.status === "COMPLETED"
               );
 
               return (

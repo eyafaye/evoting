@@ -18,9 +18,9 @@ export default function VotePage() {
 
   const { data, isLoading, isError } = useQuery(
     trpc.election.get.byUserOrganization.queryOptions(
-      { organizationId: orgId, userId: session?.user.id },
+      { organizationId: orgId as any, userId: session?.user?.id as any },
       {
-        enabled: !!orgId && !isPending && !!session?.user.id,
+        enabled: !!orgId && !isPending && !!session?.user?.id,
       }
     )
   );
@@ -55,7 +55,7 @@ export default function VotePage() {
 
         <div className="grid gap-6">
           {data.map((election) => (
-            <ElectionCard key={election.id} election={election} />
+            <ElectionCard key={election.id} election={election as any} />
           ))}
         </div>
 

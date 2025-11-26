@@ -185,9 +185,9 @@ export default function AddCandidate({
           <Button
             disabled={isPending || !value}
             onClick={async () => {
-              await mutateAsync(
+                await mutateAsync(
                 {
-                  candidateId: value?.id,
+                  candidateId: (value as any)?.id,
                   electionId: electionId,
                   positionId: position.id,
                 },

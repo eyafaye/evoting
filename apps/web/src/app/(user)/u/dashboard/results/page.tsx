@@ -43,7 +43,7 @@ export default function ResultsPage() {
   const { orgId } = useOrgStore();
   const { data, isLoading, isError } = useQuery(
     trpc.election.get.byOrganization.queryOptions(
-      { organizationId: orgId },
+      { organizationId: orgId as any },
       {
         enabled: !!orgId,
       }

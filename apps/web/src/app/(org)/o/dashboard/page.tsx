@@ -196,7 +196,7 @@ function OrganizationDetails({ data, session }: OrganizationDetailsProps) {
                 <p className="text-foreground text-4xl font-bold tracking-tight">
                   {selectedOrg?.members?.length ?? 0}
                 </p>
-                {/* <TrendingUp className="h-5 w-5 text-green-500" /> */}
+                <TrendingUp className="h-5 w-5 text-green-500" />
               </div>
             </CardHeader>
           </Card>

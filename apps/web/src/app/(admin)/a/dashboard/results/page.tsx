@@ -50,9 +50,9 @@ export default function Page() {
           createdAt: new Date(ec.candidate.createdAt),
           updatedAt: new Date(ec.candidate.updatedAt),
           vote: ec.votes.map(v => ({
-            ...v,
-            createdAt: new Date(v.createdAt),
-          })),
+              ...v,
+              createdAt: new Date((v as any).createdAt),
+            })),
         });
       }
     });
@@ -64,8 +64,8 @@ export default function Page() {
       positions: Object.values(positionsMap),
       organization: {
         ...election.organization,
-        createdAt: new Date(election.organization.createdAt),
-        updatedAt: new Date(election.organization.updatedAt),
+        createdAt: new Date((election.organization as any).createdAt),
+        updatedAt: new Date((election.organization as any).updatedAt),
       },
     };
   });

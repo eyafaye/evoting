@@ -413,7 +413,7 @@ export default function Page({ id }: PageProps) {
                   {getCandidatesForPosition(position.id).map((candidate) => (
                     <CandidateCard
                       key={candidate.id}
-                      candidate={candidate}
+                      candidate={candidate as any}
                       isSelected={
                         selectedCandidates[position.id] === candidate.id
                       }

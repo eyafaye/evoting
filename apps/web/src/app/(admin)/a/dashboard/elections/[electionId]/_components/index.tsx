@@ -67,7 +67,7 @@ export default function Page({ id }: PageProps) {
         position: ec.position!,
         votes: ec.votes.map((v) => ({
           ...v,
-          createdAt: v.createdAt,
+          createdAt: (v as any).createdAt ? (v as any).createdAt : undefined,
         })),
       })),
   };
@@ -107,11 +107,11 @@ export default function Page({ id }: PageProps) {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="flex items-center space-x-2 text-sm text-gray-600">
               <Calendar className="h-4 w-4" />
-              <span>Start: {format(data.startDate, "PPpp")}</span>
+              <span>Start: {format(new Date(data.startDate), "PPpp")}</span>
             </div>
             <div className="flex items-center space-x-2 text-sm text-gray-600">
               <Calendar className="h-4 w-4" />
-              <span>End: {format(data.endDate, "PPpp")}</span>
+              <span>End: {format(new Date(data.endDate), "PPpp")}</span>
             </div>
             <div className="flex items-center space-x-2 text-sm text-gray-600">
               <Users className="h-4 w-4" />
